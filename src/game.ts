@@ -1,7 +1,7 @@
 // Ход игры: заставка, выбор танца, расстановка перед камерой, калибровка, танец, итог.
 import { CALIBRATION, STAND, poseAt, repeatAt, type Dance, type Level } from './dance/choreo'
 import type { PoseSpec } from './dance/rig'
-import { LEVELS, SONGS, type Song } from './dance/songs'
+import { GENRES, LEVELS, SONGS, type Genre, type Song } from './dance/songs'
 import { fillScreen, isApple, isHandheld, keepAwake, saved } from './device'
 import { SongPlayer } from './audio/player'
 import { COUNT_IN_BEATS, renderCalibration, renderFanfare, renderSong, type Track } from './audio/music'
@@ -70,6 +70,8 @@ export class Game {
   private camReady: Promise<void> = Promise.resolve()
   private pick: Song = SONGS.find((x) => x.id === saved.get('song')) ?? SONGS[0]!
   private level: Level = (['easy', 'medium', 'hard'] as const).find((x) => x === saved.get('level')) ?? 'medium'
+  /** Какие танцы показывает список. Сначала категория выбранного танца: тогда кнопка «Поехали» видна без прокрутки. */
+  private genre: Genre | 'all' = ([...Object.keys(GENRES), 'all'] as (Genre | 'all')[]).find((x) => x === saved.get('genre')) ?? this.pick.genre
   /** Идёт ли просмотр под музыку. */
   private previewing = false
   private records = new Records()
@@ -131,6 +133,7 @@ export class Game {
         el.onchange = () => { saved.set(key, el.value); this.showHelp() }
       })
     }
+    this.listGenres()
     this.listSongs()
     this.records.onChange = () => { this.showBest(); if (this.phase === 'results') this.drawRecords() }
     this.stage.dress(this.pick.theme)
@@ -161,8 +164,29 @@ export class Game {
   private get reference() { return referenceOf(this.dance) }
 
   // ---------- выбор танца ----------
+  private get shown(): readonly Song[] { return this.genre === 'all' ? SONGS : SONGS.filter((x) => x.genre === this.genre) }
+  private listGenres() {
+    // Танец мог остаться из другой категории, если список раньше не сохранился.
+    if (!this.shown.includes(this.pick)) this.genre = this.pick.genre
+    $('genres').replaceChildren(...[...Object.entries(GENRES), ['all', 'Все'] as const].map(([id, name]) => {
+      const label = document.createElement('label'), input = document.createElement('input'), chip = document.createElement('span')
+      Object.assign(input, { type: 'radio', name: 'genre', value: id, id: `genre-${id}`, checked: id === this.genre })
+      chip.textContent = name
+      input.onchange = () => this.filter(id as Genre | 'all')
+      label.append(input, chip)
+      return label
+    }))
+  }
+  /** Если выбранный танец не из этой категории, выбирается её первый. */
+  private filter(genre: Genre | 'all') {
+    this.genre = genre
+    saved.set('genre', genre)
+    const song = this.shown.includes(this.pick) ? this.pick : this.shown[0]!
+    this.listSongs()
+    this.choose(song, this.level)
+  }
   private listSongs() {
-    $('songList').replaceChildren(...SONGS.map((song) => {
+    $('songList').replaceChildren(...this.shown.map((song) => {
       const label = document.createElement('label'), input = document.createElement('input'), card = document.createElement('span')
       Object.assign(input, { type: 'radio', name: 'song', value: song.id, id: `song-${song.id}`, checked: song === this.pick })
       card.style.setProperty('--back', song.theme.back)
@@ -181,9 +205,18 @@ export class Game {
       el.onchange = () => this.choose(this.pick, el.value as Level)
     })
     this.showBest()
+    this.showCredit()
+  }
+  /** Автора трека нужно назвать по лицензии. */
+  private showCredit() {
+    const { track } = this.pick
+    $('credit').replaceChildren(...(track ? [
+      'Музыка: ', link(`«${track.title}»`, track.source), `, ${track.artist}, `, track.license === 'CC0' ? link('CC0', 'https://creativecommons.org/publicdomain/zero/1.0/')
+        : link(`CC BY ${track.license.replace('/fr', ' FR')}`, `https://creativecommons.org/licenses/by/${track.license}/`), '. Звучит отрезок со счётом в начале.',
+    ] : ['Музыка написана для этой игры.']))
   }
   private showBest() {
-    for (const song of SONGS) {
+    for (const song of this.shown) {
       const best = this.records.top(song.dances[this.level].id, 1)[0]
       $(`best-${song.id}`).textContent = best ? `Рекорд ${best.points}, ${best.name}` : 'Рекорда пока нет'
     }
@@ -198,6 +231,7 @@ export class Game {
     $<HTMLInputElement>(`level-${level}`).checked = true
     this.stage.dress(song.theme)
     this.showBest()
+    this.showCredit()
     if (this.phase === 'choosing' && changed) this.preview()
   }
   /** Танцор показывает выбранный танец под его музыку. */
@@ -822,10 +856,16 @@ export class Game {
     const left = GESTURE_HOLD - (now - this.gestureSince)
     el.textContent = `${held === 'again' ? 'Этот же танец' : 'Следующий танец'}: держите ${Math.max(0, left / 1000).toFixed(1)} с`
     if (left > 0) return
-    if (held === 'next') this.choose(SONGS[(SONGS.indexOf(this.pick) + 1) % SONGS.length]!, this.level)
+    if (held === 'next') this.choose(this.shown[(this.shown.indexOf(this.pick) + 1) % this.shown.length]!, this.level)
     void this.toDance()
   }
   private gesture: 'again' | 'next' | null = null
+}
+
+function link(text: string, href: string): HTMLAnchorElement {
+  const a = document.createElement('a')
+  Object.assign(a, { textContent: text, href, target: '_blank', rel: 'noopener' })
+  return a
 }
 
 function lagText(s: Summary): string {

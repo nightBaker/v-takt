@@ -48,6 +48,8 @@ fieldset input:checked + span { background: var(--cream); color: var(--ink) }
 [data-screen=songs] #songs { display: flex; grid-area: 1 / 1 }
 #songs { flex-direction: column; justify-content: safe center; gap: 20px; padding: 28px clamp(16px, 3vw, 48px); background: var(--ink); color: var(--cream); overflow-y: auto }
 #songs h2 { font-size: clamp(26px, 3.4vw, 50px); color: var(--pink) }
+#genres { flex: none }
+#genres span { min-width: 0; padding: 9px 15px; font-size: 16px; border-radius: 22px; box-shadow: inset 0 0 0 1px #fff0dc99 }
 #songList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px }
 #songList label { cursor: pointer; position: relative }
 #songList input { position: absolute; opacity: 0 }
@@ -59,6 +61,8 @@ fieldset input:checked + span { background: var(--cream); color: var(--ink) }
 #songList input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 5px }
 #songs .quiet { padding-inline: 8px }
 #songs .note { max-width: 36em; opacity: .85 }
+#credit { font-size: 14px; line-height: 1.4 }
+#credit a { color: inherit }
 
 #tvHelp { max-width: 34em; font-size: 15px; display: grid; gap: 10px }
 #tvHelp h2 { font-size: 19px; color: var(--pink) }
@@ -189,6 +193,9 @@ progress::-moz-progress-bar { background: var(--tomato) }
   [data-screen=songs] #app { grid-template: minmax(120px, 21vh) minmax(0, 1fr) / 1fr }
   [data-screen=songs] #stage { grid-area: 1 / 1 }
   [data-screen=songs] #songs { grid-area: 2 / 1; justify-content: flex-start; padding-block: 12px; gap: 12px }
+  #genres { gap: 6px }
+  #genres label { flex: none }
+  #genres span { padding: 7px 12px; font-size: 15px }
   #songList { grid-template-columns: 1fr 1fr; gap: 8px }
   #songList span { padding: 8px 12px }
   #songList b { font-size: 18px }
@@ -212,6 +219,8 @@ progress::-moz-progress-bar { background: var(--tomato) }
   #songs { gap: 9px; padding-block: 10px; justify-content: flex-start }
   #songs h2 { font-size: 22px }
   #songs .note { display: none }
+  #genres { gap: 5px }
+  #genres span { padding: 6px 11px; font-size: 14px }
   #songList { grid-template-columns: 1fr 1fr; gap: 7px }
   #songList span { padding: 6px 12px; gap: 0 8px; grid-template-columns: auto minmax(0, 1fr) }
   #songList b { font-size: 18px; grid-column: 1 / 3 }

@@ -1,6 +1,6 @@
 # В такт
 
-Танцевальная игра для браузера: пять танцев со своей музыкой, три уровня сложности, один или два игрока перед одной камерой.
+Танцевальная игра для браузера: 14 танцев в пяти категориях музыки, три уровня сложности, один или два игрока перед одной камерой.
 
 ## Запуск
 
@@ -22,7 +22,7 @@
 
 ## Движения
 
-Основа взята из списка на https://danceclubajax.ru/hip-hopelements: 16 начальных движений («Наш двор» проходит их все) и ещё 20 из других разделов этой страницы.
+Основа взята из списка на https://danceclubajax.ru/hip-hopelements: 16 начальных движений («Наш двор» проходит их все) и ещё 32 из других разделов этой страницы.
 У многих движений там только видео. Их позы поставлены по текстовым урокам на других сайтах или по названию, поэтому могут отличаться от видео. Шаги вперёд и повороты развёрнуты лицом к камере, иначе она их не разглядит.
 
 Каждое движение идёт два раза подряд (`REPEATS` в `src/dance/choreo.ts`), потом начинается следующее. На лёгком уровне повторы вдвое спокойнее, на сложном часть движений идёт вдвое быстрее.
@@ -37,6 +37,10 @@
 - Калибровка измеряет общую задержку камеры, звука и распознавания и вычитает её у обоих игроков.
 - Побеждает тот, у кого больше очков. Разница меньше 1% от наибольшей возможной суммы считается ничьей.
 
+## Категории музыки
+
+Над списком танцев стоят категории: хип-хоп, фанк и диско, хаус и электро, поп, латино. Игра запоминает выбранную, а жест «следующий» листает танцы внутри неё. Порядок и названия лежат в `GENRES` в `src/dance/songs.ts`.
+
 ## Рекорды и жесты
 
 На каждый танец и уровень хранятся десять лучших результатов. Имена правятся прямо на экране итогов. Таблица лежит в браузере, а если игра открыта внутри Claude, ещё и в личном хранилище страницы.
@@ -46,8 +50,9 @@
 
 1. Движения лежат в `src/dance/lesson.ts`: это позы по долям такта. У позы есть манера прихода: `swing` мягко, `hit` резко с отдачей, `flow` без остановок, `hop` прыжком.
    Слишком быстрые для темпа позы отбросит `build` в `choreo.ts`, а тест назовёт такие движения.
-2. В `src/dance/songs.ts` добавьте песню: темп, цвета, манеру качаться (`GROOVES`), программу для среднего и сложного уровня. `again` повторяет движение дважды, `quick` делает то же вдвое быстрее. Лёгкий уровень получается из среднего сам.
-3. Аранжировку напишите в `src/audio/music.ts`, инструменты берите из `synth.ts`. Новая часть музыки начинается каждые четыре такта.
+2. В `src/dance/songs.ts` добавьте песню: категорию музыки (`GENRES`), темп, цвета, манеру качаться (`GROOVES`), программу для среднего и сложного уровня. `again` повторяет движение дважды, `quick` делает то же вдвое быстрее. Лёгкий уровень получается из среднего сам.
+3. Музыка бывает двух видов. Записанный трек: добавьте его в `CUTS` в `tools/cut.mjs` (темп и секунда, где стоит «раз» первого такта), запустите `node tools/cut.mjs папка-с-треками`, а в песне укажите файл, автора, источник и лицензию.
+   Своя пьеса: напишите аранжировку в `src/audio/music.ts`, инструменты берите из `synth.ts`. Новая часть музыки начинается каждые четыре такта. Такая пьеса нужна и танцу с треком: она играет, если файл не загрузился. Если своей нет, берётся пьеса категории (`SPARE`).
 4. `node tools/film.mjs кадры.jpg '["KICK","REEBOK"]'` покажет движения по кадрам на танцоре.
 5. `npm test` проверит, что точный игрок получает на новом танце максимум, а стоящий на месте почти ничего, и что каждое движение повторяется ровно два раза.
 6. `node tools/video.mjs файл.mp4 hood medium` запишет танец в видео.
@@ -55,7 +60,7 @@
 ## Где что лежит
 
 - `src/dance` скелет, движения, танцы и песни.
-- `src/audio` музыка, которая синтезируется перед танцем, и часы песни.
+- `public/music` отрезки записанных треков. `src/audio` их загрузка, музыка, которая синтезируется перед танцем, и часы песни.
 - `src/pose` камера и распознавание (MediaPipe Pose Landmarker, свой поток на каждого игрока).
 - `src/score` подсчёт очков, серии и калибровка.
 - `src/records.ts` таблица рекордов.
@@ -67,7 +72,25 @@
 
 Three.js (MIT), MediaPipe Tasks Vision 0.10.21 и модели Pose Landmarker (Apache 2.0), шрифты Dela Gothic One и Onest (SIL OFL).
 Версия MediaPipe закреплена намеренно: в версии 1.5.0 библиотека отправляет в Google статистику использования, в 0.10.21 такого адреса нет.
-Танцы, музыка и персонажи сделаны для этой игры.
+
+Музыка по лицензии Creative Commons Attribution (одна песня CC0): автора обязательно называть, в игре подпись стоит на экране выбора танца. Из треков взяты отрезки, выровнена громкость, добавлен счёт в начале, в The Architect приглушено одно ругательство.
+
+- «Наш двор»: [Griphop](https://incompetech.com/music/royalty-free/), Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- «Жаркий июль»: [La La Love](https://freemusicarchive.org/music/Kellee_Maize/Integration/La_La_Love/), Kellee Maize, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- «Пятничный фанк»: [High School Snaps](https://freemusicarchive.org/music/Broke_For_Free/Slam_Funk/Broke_For_Free_-_Slam_Funk_-_06_High_School_Snaps/), Broke For Free, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- «Полночное диско»: [The Architect](https://freemusicarchive.org/music/Mercury_and_the_Architects/Poets__The_Beast_EP/05_Mercury__The_Architects_The_Architect/), Mercury and the Architects, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- «Двести двадцать»: [Hella](https://freemusicarchive.org/music/Broke_For_Free/Slam_Funk/Broke_For_Free_-_Slam_Funk_-_05_Hella/), Broke For Free, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- «Старая школа»: [Old Schoolin'](https://freemusicarchive.org/music/Dolla_Bill/Old_Schoolin/Old_Schoolin_-_Radio_Edit/), Dolla Bill, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- «Зеркальный шар»: [Presenterator](https://freemusicarchive.org/music/Kevin_MacLeod/Funk_Sampler/Presenterator/), Kevin MacLeod, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- «Ночная смена»: [Night Owl](https://freemusicarchive.org/music/Broke_For_Free/Directionless_EP/Broke_For_Free_-_Directionless_EP_-_01_Night_Owl/), Broke For Free, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- «Танцпол»: [Disco High](https://freemusicarchive.org/music/UltraCat/Disco_High/ultracat_-_01_-_disco_high/), UltraCat, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- «Радиохит»: [Love Love Love](https://freemusicarchive.org/music/holiznacc0/power-pop/love-love-love/), HoliznaCC0, [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+- «Неон»: [Rock This House](https://freemusicarchive.org/music/anthem-of-rain/freedom/rock-this-house-instrumental/), Anthem of Rain, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- «Пряный вечер»: [Verano Sensual](https://incompetech.com/music/royalty-free/), Kevin MacLeod, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- «Карнавал»: [Notanico Merengue](https://incompetech.com/music/royalty-free/), Kevin MacLeod, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- «Фиеста»: [Do the Pump](https://freemusicarchive.org/music/MrJuan/12_O_Clock/04_-_MrJuan_-_Do_the_Pump_1854/), MrJuan, [CC BY 3.0 FR](https://creativecommons.org/licenses/by/3.0/fr/)
+
+Танцы, персонажи и запасная музыка сделаны для этой игры.
 
 ## Публикация
 

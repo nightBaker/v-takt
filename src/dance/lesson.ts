@@ -1,5 +1,5 @@
 // Движения из урока хип-хопа: danceclubajax.ru/hip-hopelements. Названия как на той странице.
-// Шестнадцать базовых и ещё двадцать из других её разделов. У многих там только видео, такие поставлены по другим описаниям или по названию.
+// Шестнадцать базовых и ещё тридцать два из других её разделов. У многих там только видео, такие поставлены по другим описаниям или по названию.
 // Каждое занимает такт: в одну сторону, середина, в другую, середина. Соседние позы близки,
 // поэтому на сложном уровне то же движение идёт вдвое быстрее. Ноги вперёд показаны наискосок, иначе камера их не увидит.
 import { mirrorPose as flip, type PoseSpec } from './rig'
@@ -205,6 +205,75 @@ export const DOUGIE = sway(
   pose({ armR: arm(116, 222, 2, 8), armL: arm(32, 68, 6, 14), hipX: -0.16, hipRoll: 9, spineRoll: -9, headRoll: -10, footL: foot(-0.18, 0, 0, 30), footR: foot(0.46, 0.03, 0.04, 34), drop: 0.16 }),
   pose({ armR: arm(70, 126, 8, 14), armL: arm(48, 18, 6, 14), hipX: 0.19, hipRoll: -8, spineRoll: 8, headRoll: 6, footR: foot(0.26, 0, 0, 38), footL: foot(-0.2, 0.22, 0, 46), drop: 0.2 }), 'flow', 'flow',
 )
+
+// ---------- ещё двенадцать с той же страницы: для рока, латино, диско и электро ----------
+/** Обе руки машут в сторону, нога выбрасывается в другую; в середине колени внутрь. */
+export const CHARLESTON = sway(
+  pose({ armR: arm(84, 98, 4, 10), armL: arm(-26, -56, 32, 24), footL: foot(-0.58, 0.36, 0.12, 34), footR: foot(0.07), hipX: 0.1, spineRoll: 5, headYaw: 14, drop: 0.05 }),
+  pose({ ...both(46, 10, 10, 18), footL: foot(-0.24, 0.03, 0, -62), footR: foot(0.24, 0.03, 0, -62), drop: 0.24, spinePitch: 10 }), 'swing', 'hop',
+)
+/** Голова и корпус вниз, рука с «козой» остаётся вверху; потом откинуться назад. */
+export const HEAD_BANG = sway(
+  pose({ armR: arm(122, 146, 8, 12), armL: arm(58, -34, 8, 18), footL: foot(-0.46, 0, 0, 40), footR: foot(0.46, 0, 0, 40), drop: 0.32, spinePitch: 26, headPitch: 24 }),
+  pose({ armR: arm(150, 170, 2, 6), armL: arm(46, 30, 4, 12), footR: foot(0.12), footL: foot(-0.4, 0.38, 0.06, 48), hipX: 0.1, drop: 0.02, spinePitch: -8, headPitch: -14 }), 'hit',
+)
+/** Ап-рок: шаг накрест, руки распахнулись; присели, кулаки к животу. */
+export const BROOKLYN_ROCK = sway(
+  pose({ armR: arm(100, 104, 2, 6), armL: arm(84, 78, 2, 6), footR: foot(-0.24, 0, 0.18, 22), footL: foot(0.02, 0.03, -0.1, 34), hipX: -0.1, hipYaw: 16, spineRoll: -5, headYaw: 16, drop: 0.08 }),
+  pose({ ...both(44, -52, 18, 26), footL: foot(-0.44, 0, 0, 42), footR: foot(0.44, 0, 0, 42), drop: 0.34, spinePitch: 16 }), 'hop', 'hit',
+)
+/** Ладонь тянется к стопе, поднятой перед собой, потом та же нога выбрасывается наружу. */
+export const KID_N_PLAY = sway(
+  pose({ armL: arm(24, -40, 26, 26), armR: arm(98, 146, 2, 8), footR: foot(0.1, 0.46, 0.18, 66), footL: foot(-0.1), hipX: -0.08, spinePitch: 14, spineRoll: -4, drop: 0.12 }),
+  pose({ armL: arm(74, 106, 4, 10), armR: arm(60, 70, 4, 10), footR: foot(0.6, 0.32, -0.04, 40), footL: foot(-0.08), hipX: -0.11, spineRoll: -6, drop: 0.03 }), 'hop', 'hop',
+)
+/** Нога накрест с поворотом пятки, сцепленные руки уходят в обратную сторону. */
+export const SUSIE_Q = sway(
+  pose({ armR: arm(68, 54, 6, 12), armL: arm(-28, -62, 34, 26), footR: foot(-0.24, 0, 0.16, 18), footL: foot(0.03, 0.04, -0.08, -46), hipX: -0.11, hipYaw: 22, spineRoll: 6, headYaw: -14, drop: 0.2 }),
+  pose({ ...both(30, -18, 22, 24), footL: foot(-0.36, 0, 0, 52), footR: foot(0.02, 0.05, 0, 24), hipX: -0.17, drop: 0.05 }), 'swing', 'flow',
+)
+/** Ноги чертят букву V: наружу по одной, внутрь по одной, руки за ними. */
+export const V_STEP: Seq = (() => {
+  const UP = arm(128, 136, 2, 6), LOW = arm(46, 74, 6, 14)
+  return [
+    [0, pose({ armR: UP, armL: LOW, footR: foot(0.46, 0, 0.1, 40), footL: foot(-0.14, 0.03), hipX: 0.16, spineRoll: 4, headYaw: 14, drop: 0.14 })],
+    [1, pose({ armR: UP, armL: UP, footR: foot(0.46, 0, 0.1, 40), footL: foot(-0.46, 0, 0.1, 40), drop: 0.26 })],
+    [2, pose({ armR: LOW, armL: UP, footR: foot(0.12, 0.2, 0, 44), footL: foot(-0.44, 0, 0.1, 40), hipX: -0.32, spineRoll: -4, headYaw: -14, drop: 0.14 })],
+    [3, pose({ armR: LOW, armL: LOW, footR: foot(0.12), footL: foot(-0.12), drop: 0.04 })],
+  ]
+})()
+/** Низкая стойка, бёдра в сторону, локти ходят вверх и вниз. */
+export const PEPPER_SEED = sway(
+  pose({ armR: arm(100, 64, 4, 10), armL: arm(56, -12, 8, 16), hipX: 0.19, hipRoll: -11, spineRoll: 9, footR: foot(0.36, 0, 0, 48), footL: foot(-0.42, 0.06, 0, 44), headYaw: 12, drop: 0.34 }),
+  pose({ ...both(64, 46, 6, 12), footL: foot(-0.3, 0, 0, 36), footR: foot(0.32, 0, 0, 40), drop: 0.1 }), 'hit',
+)
+/** Хлопок над головой с поднятым коленом, потом топнуть широко. */
+export const THUNDER_CLAP = sway(
+  pose({ ...both(152, 190, 2, 6), footR: foot(0.36, 0.52, 0.08, 52), footL: foot(-0.08), hipX: -0.09, headPitch: -6, drop: 0.02 }),
+  pose({ ...both(88, 96, 2, 6), footL: foot(-0.44, 0, 0, 40), footR: foot(0.44, 0, 0, 40), drop: 0.3, spinePitch: 8 }), 'hop', 'hit',
+)
+/** Выпад, палец вперёд и в сторону, как на плакате; потом кулак к плечу. */
+export const UNCLE_SAM = sway(
+  pose({ armR: arm(92, 92, 4, 6), armL: arm(50, -34, -2, 14), footR: foot(0.56, 0, 0.06, 44), footL: foot(-0.32, 0, 0, 22), hipX: 0.16, spineRoll: 4, headYaw: 28, drop: 0.28 }),
+  pose({ armR: arm(66, 150, 6, 12), armL: arm(50, 20, 4, 12), footR: foot(0.3, 0.46, 0.08, 50), footL: foot(-0.08), hipX: -0.08, headYaw: 14, drop: 0.03 }), 'hit',
+)
+/** Присядка: нога вперёд и в сторону, руки раскрыты; в середине руки сложены. */
+export const KAZOTSKY = sway(
+  pose({ ...both(90, 84, 2, 6), footR: foot(0.62, 0.22, 0.14, 34), footL: foot(-0.1, 0, 0, 34), hipX: -0.1, spinePitch: -4, drop: 0.24 }),
+  pose({ ...both(62, -72, 18, 26), footL: foot(-0.2, 0, 0, 50), footR: foot(0.2, 0, 0, 50), drop: 0.36, spinePitch: 8 }), 'hop', 'hop',
+)
+/** «Дождь» сверху вниз, скрестить и расчистить место вокруг. */
+export const CHICKEN_NOODLE: Seq = [
+  [0, pose({ ...both(138, 150, 2, 6), footL: foot(-0.34, 0.46, 0.06, 50), footR: foot(0.08), hipX: 0.09, headPitch: -6, drop: 0.02 })],
+  [1, pose({ ...both(56, 50, 8, 14), footL: foot(-0.4, 0, 0, 40), footR: foot(0.4, 0, 0, 40), drop: 0.3, spinePitch: 12 }), 'hit'],
+  [2, pose({ ...both(32, -50, 22, 26), footL: foot(-0.1), footR: foot(0.12, 0.05), drop: 0.1 })],
+  [3, pose({ ...both(84, 92, 2, 6), footR: foot(0.54, 0.1, 0, 40), footL: foot(-0.12), hipX: -0.06, spineRoll: -4, drop: 0.16 })],
+]
+/** Наклон вправо, влево и встать. */
+export const WOBBLE: Seq = (() => {
+  const side = pose({ armR: arm(96, 148, 4, 10), armL: arm(40, 24, 6, 14), hipX: 0.21, hipRoll: -9, spineRoll: 11, spinePitch: 10, footR: foot(0.38, 0, 0, 46), footL: foot(-0.42, 0.06, 0, 36), drop: 0.3 })
+  return [[0, side], [1, flip(side)], [2, pose({ ...both(70, 76, 4, 10), ...feet(0.42), drop: 0.34, spinePitch: 20 }), 'hop'], [3, pose({ ...both(112, 168, 2, 6), ...feet(0.1), drop: 0.02 }), 'hop']]
+})()
 
 // ---------- финалы ----------
 /** Прыжок, замок, руки крест-накрест на груди. */
