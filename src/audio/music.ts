@@ -1,6 +1,6 @@
 // Музыка танцев: записанные треки, запасные пьесы собственного сочинения и счёт для калибровки.
 import { CALIBRATION } from '../dance/choreo'
-import type { Song } from '../dance/songs'
+import type { Genre, Song } from '../dance/songs'
 import { Synth } from './synth'
 
 /** Четыре щелчка перед танцем. */
@@ -277,6 +277,8 @@ function hood(k: Score) {
 }
 
 const PIECES: Record<string, (k: Score) => void> = { hood, disco, july, volt, funk }
+/** У новых танцев своей запасной пьесы нет, играет ближайшая по стилю. */
+const SPARE: Record<Genre, (k: Score) => void> = { hiphop: hood, disco, electro: volt, pop: disco, latin: july }
 
 /** Записанный трек. Браузеры по-разному обрезают начало mp3, поэтому первая доля отсчитывается от первого щелчка в самой записи. */
 async function loadSong(song: Song, file: string): Promise<Track> {
@@ -296,7 +298,8 @@ export function renderSong(song: Song): Promise<Track> {
 
 function composeSong(song: Song): Promise<Track> {
   const k = new Score(60 / song.bpm, song.dances.medium.beats, 2.4)
-  PIECES[song.id]!(k)
+  const play = PIECES[song.id] ?? SPARE[song.genre]
+  play(k)
   return k.render()
 }
 

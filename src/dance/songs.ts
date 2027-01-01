@@ -16,18 +16,23 @@ export interface Theme {
 }
 export interface Outfit { skin: string; top: string; pants: string; shoes: string; sole: string; hair: string; glove: string; shades: string }
 
-/** Записанный трек. Лицензия CC BY разрешает брать его, если назвать автора: подпись видна при выборе танца. */
+/** Записанный трек. Лицензия CC BY разрешает брать его, если назвать автора: подпись видна при выборе танца. CC0 не требует и этого. */
 export interface Recording {
   /** Отрезок в public/music, его готовит tools/cut.mjs. */
   file: string
   title: string
   artist: string
   source: string
-  license: '3.0' | '4.0'
+  license: '3.0' | '4.0' | '3.0/fr' | 'CC0'
 }
+/** Категории музыки в том порядке, в каком их видит игрок. */
+export const GENRES = { hiphop: 'Хип-хоп', disco: 'Фанк и диско', electro: 'Хаус и электро', pop: 'Поп', latin: 'Латино' }
+export type Genre = keyof typeof GENRES
+
 export interface Song {
   id: string
   name: string
+  genre: Genre
   /** Что написано на карточке под названием: трек или стиль. */
   style: string
   track?: Recording
@@ -47,8 +52,8 @@ export const GROOVES = {
 
 export const LEVELS: Record<Level, string> = { easy: 'Лёгкий', medium: 'Средний', hard: 'Сложный' }
 
-const make = (id: string, name: string, music: Recording | string, bpm: number, groove: Groove, theme: Theme, medium: Program, hard: Program): Song => ({
-  id, name, bpm, theme,
+const make = (genre: Genre, id: string, name: string, music: Recording | string, bpm: number, groove: Groove, theme: Theme, medium: Program, hard: Program): Song => ({
+  id, name, genre, bpm, theme,
   ...(typeof music === 'string' ? { style: music } : { style: music.title, track: music }),
   dances: {
     // По этому ключу хранятся рекорды. Он меняется, только когда меняется длина танца.
@@ -60,7 +65,7 @@ const make = (id: string, name: string, music: Recording | string, bpm: number, 
 const { DEEP, FUNKY, HARD, SMOOTH, STIFF } = GROOVES
 
 // «Наш двор» проходит все 16 базовых движений урока.
-const HOOD = make('hood', 'Наш двор', {
+const HOOD = make('hiphop', 'hood', 'Наш двор', {
   file: 'hood.mp3', title: 'Griphop', artist: 'Kevin MacLeod', license: '4.0',
   source: 'https://incompetech.com/music/royalty-free/',
 }, 90, DEEP, {
@@ -82,7 +87,7 @@ const HOOD = make('hood', 'Наш двор', {
   ['Бибой', L.BBOY],
 ])
 
-const DISCO = make('disco', 'Полночное диско', {
+const DISCO = make('disco', 'disco', 'Полночное диско', {
   file: 'disco.mp3', title: 'The Architect', artist: 'Mercury and the Architects', license: '4.0',
   source: 'https://freemusicarchive.org/music/Mercury_and_the_Architects/Poets__The_Beast_EP/05_Mercury__The_Architects_The_Architect/',
 }, 120, FUNKY, {
@@ -104,7 +109,7 @@ const DISCO = make('disco', 'Полночное диско', {
   ['Финал', L.FINALE],
 ])
 
-const JULY = make('july', 'Жаркий июль', {
+const JULY = make('hiphop', 'july', 'Жаркий июль', {
   file: 'july.mp3', title: 'La La Love', artist: 'Kellee Maize', license: '3.0',
   source: 'https://freemusicarchive.org/music/Kellee_Maize/Integration/La_La_Love/',
 }, 100, FUNKY, {
@@ -126,7 +131,10 @@ const JULY = make('july', 'Жаркий июль', {
   ['Финал', L.FINALE],
 ])
 
-const VOLT = make('volt', 'Двести двадцать', 'электро', 128, HARD, {
+const VOLT = make('electro', 'volt', 'Двести двадцать', {
+  file: 'volt.mp3', title: 'Hella', artist: 'Broke For Free', license: '3.0',
+  source: 'https://freemusicarchive.org/music/Broke_For_Free/Slam_Funk/Broke_For_Free_-_Slam_Funk_-_05_Hella/',
+}, 126, HARD, {
   back: '#0f1b3d', arches: ['#1fc8e3', '#0f1b3d', '#1487b8', '#0f1b3d', '#1fc8e3', '#1487b8', '#eafcff'],
   floor: '#0a1230', podium: ['#0c6f8f', '#8ff0ff'], flash: '#f4ff7a', ink: '#f4ff7a',
   lead: { skin: '#c98a62', top: '#dcff2e', pants: '#1b2a63', shoes: '#dcff2e', sole: '#ff3d8b', hair: '#ff3d8b', glove: '#ff3d8b', shades: '#0f1b3d' },
@@ -145,7 +153,7 @@ const VOLT = make('volt', 'Двести двадцать', 'электро', 128
   ['Финал', L.FINALE],
 ])
 
-const FUNK = make('funk', 'Пятничный фанк', {
+const FUNK = make('disco', 'funk', 'Пятничный фанк', {
   file: 'funk.mp3', title: 'High School Snaps', artist: 'Broke For Free', license: '3.0',
   source: 'https://freemusicarchive.org/music/Broke_For_Free/Slam_Funk/Broke_For_Free_-_Slam_Funk_-_06_High_School_Snaps/',
 }, 115, FUNKY, {
@@ -167,5 +175,204 @@ const FUNK = make('funk', 'Пятничный фанк', {
   ['Бибой', L.BBOY],
 ])
 
-export const SONGS: readonly Song[] = [HOOD, DISCO, JULY, VOLT, FUNK]
+const SCHOOL = make('hiphop', 'school', 'Старая школа', {
+  file: 'school.mp3', title: "Old Schoolin'", artist: 'Dolla Bill', license: '4.0',
+  source: 'https://freemusicarchive.org/music/Dolla_Bill/Old_Schoolin/Old_Schoolin_-_Radio_Edit/',
+}, 95, DEEP, {
+  back: '#7c1f2e', arches: ['#f2c14e', '#7c1f2e', '#d98b6a', '#5f1522', '#f2c14e', '#7c1f2e', '#fbeed3'],
+  floor: '#4a101b', podium: ['#8a5a0c', '#f6d27a'], flash: '#fbeed3', ink: '#fbeed3',
+  lead: { skin: '#8a4f30', top: '#f2c14e', pants: '#1f2a44', shoes: '#fbeed3', sole: '#7c1f2e', hair: '#1a100e', glove: '#fbeed3', shades: '#1a100e' },
+  crew: { skin: '#bd8058', top: '#e8dcc4', pants: '#3a0d16', shoes: '#f2c14e', sole: '#fbeed3', hair: '#1a100e', glove: '#f2c14e', shades: '#f2c14e' },
+}, [
+  ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Кэббидж патч', L.CABBAGE_PATCH), ...again('Преп', L.PREP), ...again('Бруклин рок', L.BROOKLYN_ROCK),
+  ...again('Смурф', L.SMURF), ...again('Чарльстон', L.CHARLESTON), ...again('Воп', L.WOP), ...again('Раннинг мэн', L.RUNNING_MAN),
+  ...again('Хампти', L.HUMPTY), ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Рибок', L.REEBOK), ...again('Роджер Рэббит', L.ROGER_RABBIT),
+  ...again('Ту-степ', L.TWO_STEP), ...again('Сьюзи Кью', L.SUSIE_Q), ...again('Стив Мартин', L.STEVE_MARTIN), ...again('Пати машин', L.PARTY_MACHINE),
+  ['Бибой', L.BBOY],
+], [
+  ...again('Кэббидж патч', L.CABBAGE_PATCH), ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Преп', L.PREP), ...quick('Пати Дюк', L.PARTY_DUKE), ...quick('Роджер Рэббит', L.ROGER_RABBIT),
+  ...again('Смурф', L.SMURF), ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Воп', L.WOP), ...quick('Рибок', L.REEBOK), ...quick('Ту-степ', L.TWO_STEP),
+  ...again('Хампти', L.HUMPTY), ...again('Пати машин', L.PARTY_MACHINE), ...again('Крисс-кросс', L.KRISS_KROSS), ...quick('Чарльстон', L.CHARLESTON), ...quick('Раннинг мэн', L.RUNNING_MAN),
+  ...again('Стив Мартин', L.STEVE_MARTIN), ...again('Сьюзи Кью', L.SUSIE_Q), ...again('Бруклин рок', L.BROOKLYN_ROCK), ...quick('Кик', L.KICK), ...quick('Альф', L.ALF),
+  ['Бибой', L.BBOY],
+])
+
+const BALL = make('disco', 'ball', 'Зеркальный шар', {
+  file: 'ball.mp3', title: 'Presenterator', artist: 'Kevin MacLeod', license: '3.0',
+  source: 'https://freemusicarchive.org/music/Kevin_MacLeod/Funk_Sampler/Presenterator/',
+}, 130, FUNKY, {
+  back: '#c2257a', arches: ['#ffd6ec', '#c2257a', '#f47fbd', '#9c1a60', '#ffd6ec', '#c2257a', '#fff6fb'],
+  floor: '#7d134c', podium: ['#5a1f8a', '#f2a6ff'], flash: '#fff6fb', ink: '#fff',
+  lead: { skin: '#9c5c38', top: '#f4e3ff', pants: '#3b1260', shoes: '#fff6fb', sole: '#ffcf3f', hair: '#1d0b1f', glove: '#ffcf3f', shades: '#ffcf3f' },
+  crew: { skin: '#c98d66', top: '#ffcf3f', pants: '#5b0f3a', shoes: '#fff6fb', sole: '#f4e3ff', hair: '#2a0f1d', glove: '#f4e3ff', shades: '#3b1260' },
+}, [
+  ...again('Ту-степ', L.TWO_STEP), ...again('Чарльстон', L.CHARLESTON), ...again('Ви-степ', L.V_STEP), ...again('Египетский твист', L.EGYPTIAN_TWIST),
+  ...again('Вип', L.WHIP), ...again('Сьюзи Кью', L.SUSIE_Q), ...again('Кэббидж патч', L.CABBAGE_PATCH), ...again('Кид-н-плей', L.KID_N_PLAY),
+  ...again('Смурф', L.SMURF), ...again('Пеппер сид', L.PEPPER_SEED), ...again('Шемрок', L.SHAMROCK), ...again('Чикен нудл суп', L.CHICKEN_NOODLE),
+  ...again('Скейт', L.SKATE, SMOOTH), ...again('Уоббл', L.WOBBLE), ...again('Кик-бол-чейндж', L.KICK_BALL_CHANGE), ...again('Волна', L.ARM_WAVE, SMOOTH),
+  ['Финал', L.FINALE],
+], [
+  ...again('Тандер клэп', L.THUNDER_CLAP), ...again('Смурф', L.SMURF), ...again('Уоббл', L.WOBBLE), ...quick('Скейт', L.SKATE, SMOOTH), ...quick('Пеппер сид', L.PEPPER_SEED),
+  ...again('Волна', L.ARM_WAVE, SMOOTH), ...again('Бруклин рок', L.BROOKLYN_ROCK), ...again('Кид-н-плей', L.KID_N_PLAY), ...quick('Уок ит аут', L.WALK_IT_OUT), ...quick('Сьюзи Кью', L.SUSIE_Q),
+  ...again('Индиан степ', L.INDIAN_STEP), ...again('Шемрок', L.SHAMROCK), ...again('Египетский твист', L.EGYPTIAN_TWIST), ...quick('Чарльстон', L.CHARLESTON), ...quick('Кэббидж патч', L.CABBAGE_PATCH),
+  ...again('Даги', L.DOUGIE), ...again('Ви-степ', L.V_STEP), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...quick('Вип', L.WHIP), ...quick('Ту-степ', L.TWO_STEP),
+  ['Финал', L.FINALE],
+])
+
+const OWL = make('electro', 'owl', 'Ночная смена', {
+  file: 'owl.mp3', title: 'Night Owl', artist: 'Broke For Free', license: '3.0',
+  source: 'https://freemusicarchive.org/music/Broke_For_Free/Directionless_EP/Broke_For_Free_-_Directionless_EP_-_01_Night_Owl/',
+}, 129, SMOOTH, {
+  back: '#2b1650', arches: ['#8dffb0', '#2b1650', '#6a3fd0', '#1d0e38', '#8dffb0', '#2b1650', '#efe6ff'],
+  floor: '#170a2e', podium: ['#2c7a4a', '#a9ffc4'], flash: '#8dffb0', ink: '#8dffb0',
+  lead: { skin: '#b87a52', top: '#8dffb0', pants: '#1c1238', shoes: '#efe6ff', sole: '#8dffb0', hair: '#efe6ff', glove: '#6a3fd0', shades: '#1c1238' },
+  crew: { skin: '#80492f', top: '#7d54e0', pants: '#120a26', shoes: '#8dffb0', sole: '#efe6ff', hair: '#120a26', glove: '#8dffb0', shades: '#8dffb0' },
+}, [
+  ...again('Робокоп', L.ROBOCOP, STIFF), ...again('Скейт', L.SKATE, SMOOTH), ...again('Волна', L.ARM_WAVE, SMOOTH), ...again('Уок ит аут', L.WALK_IT_OUT),
+  ...again('Уоббл', L.WOBBLE), ...again('Флосс', L.FLOSS), ...again('Ви-степ', L.V_STEP), ...again('Смурф', L.SMURF),
+  ...again('Тандер клэп', L.THUNDER_CLAP), ...again('Египетский твист', L.EGYPTIAN_TWIST), ...again('Даги', L.DOUGIE), ...again('Барт Симпсон', L.BART_SIMPSON),
+  ...again('Вип', L.WHIP), ...again('Баттерфляй', L.BUTTERFLY), ...again('Ву-чанг', L.WU_CHUNG), ...again('Чикен нудл суп', L.CHICKEN_NOODLE),
+  ['Финал', L.FINALE],
+], [
+  ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Египетский твист', L.EGYPTIAN_TWIST), ...again('Робокоп', L.ROBOCOP, STIFF), ...quick('Уок ит аут', L.WALK_IT_OUT), ...quick('Баттерфляй', L.BUTTERFLY),
+  ...again('Даги', L.DOUGIE), ...again('Ви-степ', L.V_STEP), ...again('Смурф', L.SMURF), ...quick('Вип', L.WHIP), ...quick('Барт Симпсон', L.BART_SIMPSON),
+  ...again('Баскетбол', L.BASKETBALL), ...again('Волна', L.ARM_WAVE, SMOOTH), ...again('Тандер клэп', L.THUNDER_CLAP), ...quick('Флосс', L.FLOSS), ...quick('Скейт', L.SKATE, SMOOTH),
+  ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Ву-чанг', L.WU_CHUNG), ...again('Уоббл', L.WOBBLE), ...quick('Сьюзи Кью', L.SUSIE_Q), ...quick('Спанч Боб', L.SPONGE_BOB),
+  ['Финал', L.FINALE],
+])
+
+const FLOOR = make('electro', 'floor', 'Танцпол', {
+  file: 'floor.mp3', title: 'Disco High', artist: 'UltraCat', license: '3.0',
+  source: 'https://freemusicarchive.org/music/UltraCat/Disco_High/ultracat_-_01_-_disco_high/',
+}, 129, FUNKY, {
+  back: '#1b1d22', arches: ['#e8ff3c', '#1b1d22', '#8b919c', '#101216', '#e8ff3c', '#1b1d22', '#f4f4ee'],
+  floor: '#0c0d10', podium: ['#5f6b0c', '#d9f02e'], flash: '#e8ff3c', ink: '#e8ff3c',
+  lead: { skin: '#c48a66', top: '#e8ff3c', pants: '#3a3f4a', shoes: '#f4f4ee', sole: '#1b1d22', hair: '#f4f4ee', glove: '#f4f4ee', shades: '#101216' },
+  crew: { skin: '#8f5638', top: '#8b919c', pants: '#14161a', shoes: '#e8ff3c', sole: '#f4f4ee', hair: '#0d0e10', glove: '#e8ff3c', shades: '#e8ff3c' },
+}, [
+  ...again('Тандер клэп', L.THUNDER_CLAP), ...again('Шемрок', L.SHAMROCK), ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Раннинг мэн', L.RUNNING_MAN),
+  ...again('Ви-степ', L.V_STEP), ...again('Кик', L.KICK), ...again('Бруклин рок', L.BROOKLYN_ROCK), ...again('Ту-степ', L.TWO_STEP),
+  ...again('Хедбэнг', L.HEAD_BANG), ...again('Пати машин', L.PARTY_MACHINE), ...again('Уоббл', L.WOBBLE), ...again('Крисс-кросс', L.KRISS_KROSS),
+  ...again('Присядка', L.KAZOTSKY), ...again('Пеппер сид', L.PEPPER_SEED), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Пати Дюк', L.PARTY_DUKE),
+  ['Финал', L.FINALE],
+], [
+  ...again('Бобби Браун', L.BOBBY_BROWN), ...again('Присядка', L.KAZOTSKY), ...again('Хедбэнг', L.HEAD_BANG), ...quick('Раннинг мэн', L.RUNNING_MAN), ...quick('Пеппер сид', L.PEPPER_SEED),
+  ...again('Уоббл', L.WOBBLE), ...again('Ву-чанг', L.WU_CHUNG), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...quick('Кик', L.KICK), ...quick('Пати машин', L.PARTY_MACHINE),
+  ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Бруклин рок', L.BROOKLYN_ROCK), ...again('Кид-н-плей', L.KID_N_PLAY), ...quick('Ту-степ', L.TWO_STEP), ...quick('Шемрок', L.SHAMROCK),
+  ...again('ATL-стомп', L.ATL_STOMP), ...again('Ви-степ', L.V_STEP), ...again('Тандер клэп', L.THUNDER_CLAP), ...quick('Пати Дюк', L.PARTY_DUKE), ...quick('Крисс-кросс', L.KRISS_KROSS),
+  ['Финал', L.FINALE],
+])
+
+const RADIO = make('pop', 'radio', 'Радиохит', {
+  file: 'radio.mp3', title: 'Love Love Love', artist: 'HoliznaCC0', license: 'CC0',
+  source: 'https://freemusicarchive.org/music/holiznacc0/power-pop/love-love-love/',
+}, 115, FUNKY, {
+  back: '#1769b5', arches: ['#ffe27a', '#1769b5', '#7fc4f2', '#0f4f8c', '#ffe27a', '#1769b5', '#fdf7e6'],
+  floor: '#0c4377', podium: ['#b5541a', '#ffd08a'], flash: '#fdf7e6', ink: '#fff',
+  lead: { skin: '#b06d45', top: '#ffe27a', pants: '#d8432b', shoes: '#fdf7e6', sole: '#1769b5', hair: '#e9b44c', glove: '#fdf7e6', shades: '#0c2f55' },
+  crew: { skin: '#7c452b', top: '#d8432b', pants: '#0c2f55', shoes: '#fdf7e6', sole: '#ffe27a', hair: '#1b110d', glove: '#ffe27a', shades: '#ffe27a' },
+}, [
+  ...again('Ви-степ', L.V_STEP), ...again('Чарльстон', L.CHARLESTON), ...again('Вип', L.WHIP), ...again('Сьюзи Кью', L.SUSIE_Q),
+  ...again('Флосс', L.FLOSS), ...again('Тандер клэп', L.THUNDER_CLAP), ...again('Хэппи фит', L.HAPPY_FEET), ...again('Даги', L.DOUGIE),
+  ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Уок ит аут', L.WALK_IT_OUT), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Шемрок', L.SHAMROCK),
+  ...again('Уоббл', L.WOBBLE), ...again('Барт Симпсон', L.BART_SIMPSON), ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Пати Дюк', L.PARTY_DUKE),
+  ['Финал', L.FINALE],
+], [
+  ...again('Египетский твист', L.EGYPTIAN_TWIST), ...again('Ви-степ', L.V_STEP), ...again('Тандер клэп', L.THUNDER_CLAP), ...quick('Флосс', L.FLOSS), ...quick('Хэппи фит', L.HAPPY_FEET),
+  ...again('Даги', L.DOUGIE), ...again('Уоббл', L.WOBBLE), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...quick('Пати Дюк', L.PARTY_DUKE), ...quick('Сьюзи Кью', L.SUSIE_Q),
+  ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Индиан степ', L.INDIAN_STEP), ...quick('Вип', L.WHIP), ...quick('Чарльстон', L.CHARLESTON),
+  ...again('Бруклин рок', L.BROOKLYN_ROCK), ...again('Смурф', L.SMURF), ...again('Робокоп', L.ROBOCOP, STIFF), ...quick('Барт Симпсон', L.BART_SIMPSON), ...quick('Уок ит аут', L.WALK_IT_OUT),
+  ['Финал', L.FINALE],
+])
+
+const NEON = make('pop', 'neon', 'Неон', {
+  file: 'neon.mp3', title: 'Rock This House', artist: 'Anthem of Rain', license: '4.0',
+  source: 'https://freemusicarchive.org/music/anthem-of-rain/freedom/rock-this-house-instrumental/',
+}, 125, FUNKY, {
+  back: '#5b2be0', arches: ['#ff6ad5', '#5b2be0', '#a78bff', '#4319b8', '#ff6ad5', '#5b2be0', '#f6f0ff'],
+  floor: '#35108f', podium: ['#a3157d', '#ff9be6'], flash: '#f6f0ff', ink: '#fff',
+  lead: { skin: '#a9673f', top: '#ff6ad5', pants: '#1d1145', shoes: '#f6f0ff', sole: '#ff6ad5', hair: '#1a0f2e', glove: '#54f0e0', shades: '#54f0e0' },
+  crew: { skin: '#7a4329', top: '#54f0e0', pants: '#2a1470', shoes: '#f6f0ff', sole: '#ff6ad5', hair: '#1a0f2e', glove: '#ff6ad5', shades: '#1d1145' },
+}, [
+  ...again('Хедбэнг', L.HEAD_BANG), ...again('Скейт', L.SKATE, SMOOTH), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Пати машин', L.PARTY_MACHINE),
+  ...again('Смурф', L.SMURF), ...again('Ви-степ', L.V_STEP), ...again('Гитара', L.GUITAR), ...again('Роджер Рэббит', L.ROGER_RABBIT),
+  ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Баттерфляй', L.BUTTERFLY), ...again('Тандер клэп', L.THUNDER_CLAP), ...again('Кэббидж патч', L.CABBAGE_PATCH),
+  ...again('Чарльстон', L.CHARLESTON), ...again('Присядка', L.KAZOTSKY), ...again('Индиан степ', L.INDIAN_STEP), ...again('Спанч Боб', L.SPONGE_BOB),
+  ['Финал', L.FINALE],
+], [
+  ...again('Присядка', L.KAZOTSKY), ...again('Хедбэнг', L.HEAD_BANG), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...quick('Гитара', L.GUITAR), ...quick('Пати машин', L.PARTY_MACHINE),
+  ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Уоббл', L.WOBBLE), ...again('Тандер клэп', L.THUNDER_CLAP), ...quick('Скейт', L.SKATE, SMOOTH), ...quick('Баттерфляй', L.BUTTERFLY),
+  ...again('Индиан степ', L.INDIAN_STEP), ...again('Смурф', L.SMURF), ...again('Альф', L.ALF), ...quick('Чарльстон', L.CHARLESTON), ...quick('Роджер Рэббит', L.ROGER_RABBIT),
+  ...again('Ви-степ', L.V_STEP), ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Стив Мартин', L.STEVE_MARTIN), ...quick('Кэббидж патч', L.CABBAGE_PATCH), ...quick('Спанч Боб', L.SPONGE_BOB),
+  ['Финал', L.FINALE],
+])
+
+const SPICE = make('latin', 'spice', 'Пряный вечер', {
+  file: 'spice.mp3', title: 'Verano Sensual', artist: 'Kevin MacLeod', license: '4.0',
+  source: 'https://incompetech.com/music/royalty-free/',
+}, 103, SMOOTH, {
+  back: '#b3401a', arches: ['#ffc857', '#b3401a', '#f08a4b', '#8a2e10', '#ffc857', '#b3401a', '#fff1d6'],
+  floor: '#6f240c', podium: ['#0f6b5c', '#7fe0c3'], flash: '#fff1d6', ink: '#fff',
+  lead: { skin: '#9a5a34', top: '#0f8f7a', pants: '#fff1d6', shoes: '#6f240c', sole: '#ffc857', hair: '#1c0f0a', glove: '#ffc857', shades: '#ffc857' },
+  crew: { skin: '#c98c62', top: '#ffc857', pants: '#0b4f45', shoes: '#fff1d6', sole: '#b3401a', hair: '#2a140c', glove: '#0f8f7a', shades: '#0b4f45' },
+}, [
+  ...again('Пеппер сид', L.PEPPER_SEED), ...again('Ту-степ', L.TWO_STEP), ...again('Баттерфляй', L.BUTTERFLY), ...again('Ви-степ', L.V_STEP),
+  ...again('Сьюзи Кью', L.SUSIE_Q), ...again('Смурф', L.SMURF), ...again('Индиан степ', L.INDIAN_STEP), ...again('Уок ит аут', L.WALK_IT_OUT),
+  ...again('Уоббл', L.WOBBLE), ...again('Кэббидж патч', L.CABBAGE_PATCH), ...again('Даги', L.DOUGIE), ...again('Чарльстон', L.CHARLESTON),
+  ...again('Шемрок', L.SHAMROCK), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Скейт', L.SKATE, SMOOTH), ...again('Вип', L.WHIP),
+  ['Финал', L.FINALE],
+], [
+  ...again('Египетский твист', L.EGYPTIAN_TWIST), ...again('Индиан степ', L.INDIAN_STEP), ...again('Ви-степ', L.V_STEP), ...quick('Ту-степ', L.TWO_STEP), ...quick('Чарльстон', L.CHARLESTON),
+  ...again('Уоббл', L.WOBBLE), ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...quick('Сьюзи Кью', L.SUSIE_Q), ...quick('Кэббидж патч', L.CABBAGE_PATCH),
+  ...again('Даги', L.DOUGIE), ...again('Вип', L.WHIP), ...again('Шемрок', L.SHAMROCK), ...quick('Уок ит аут', L.WALK_IT_OUT), ...quick('Пеппер сид', L.PEPPER_SEED),
+  ...again('Смурф', L.SMURF), ...again('Хампти', L.HUMPTY), ...again('Бруклин рок', L.BROOKLYN_ROCK), ...quick('Скейт', L.SKATE, SMOOTH), ...quick('Баттерфляй', L.BUTTERFLY),
+  ['Финал', L.FINALE],
+])
+
+const CARNIVAL = make('latin', 'carnival', 'Карнавал', {
+  file: 'carnival.mp3', title: 'Notanico Merengue', artist: 'Kevin MacLeod', license: '4.0',
+  source: 'https://incompetech.com/music/royalty-free/',
+}, 120, FUNKY, {
+  back: '#0b7d4b', arches: ['#ff5fa2', '#0b7d4b', '#ffd84d', '#075c37', '#ff5fa2', '#0b7d4b', '#fffbe3'],
+  floor: '#05452a', podium: ['#b01f63', '#ffa8cc'], flash: '#fffbe3', ink: '#fff',
+  lead: { skin: '#7e4529', top: '#ff5fa2', pants: '#ffd84d', shoes: '#fffbe3', sole: '#ff5fa2', hair: '#140b08', glove: '#ffd84d', shades: '#ffd84d' },
+  crew: { skin: '#b57a50', top: '#ffd84d', pants: '#b01f63', shoes: '#fffbe3', sole: '#0b7d4b', hair: '#1d100a', glove: '#ff5fa2', shades: '#ff5fa2' },
+}, [
+  ...again('Ви-степ', L.V_STEP), ...again('Пеппер сид', L.PEPPER_SEED), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Чарльстон', L.CHARLESTON),
+  ...again('Уоббл', L.WOBBLE), ...again('Кик-бол-чейндж', L.KICK_BALL_CHANGE), ...again('Баттерфляй', L.BUTTERFLY), ...again('Тандер клэп', L.THUNDER_CLAP),
+  ...again('Индиан степ', L.INDIAN_STEP), ...again('Хэппи фит', L.HAPPY_FEET), ...again('Кэббидж патч', L.CABBAGE_PATCH), ...again('Кид-н-плей', L.KID_N_PLAY),
+  ...again('Ту-степ', L.TWO_STEP), ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Сьюзи Кью', L.SUSIE_Q), ...again('Спанч Боб', L.SPONGE_BOB),
+  ['Финал', L.FINALE],
+], [
+  ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Ви-степ', L.V_STEP), ...again('Кид-н-плей', L.KID_N_PLAY), ...quick('Чарльстон', L.CHARLESTON), ...quick('Баттерфляй', L.BUTTERFLY),
+  ...again('Индиан степ', L.INDIAN_STEP), ...again('Ву-чанг', L.WU_CHUNG), ...again('Тандер клэп', L.THUNDER_CLAP), ...quick('Хэппи фит', L.HAPPY_FEET), ...quick('Кик-бол-чейндж', L.KICK_BALL_CHANGE),
+  ...again('Смурф', L.SMURF), ...again('Даги', L.DOUGIE), ...again('Шемрок', L.SHAMROCK), ...quick('Пеппер сид', L.PEPPER_SEED), ...quick('Сьюзи Кью', L.SUSIE_Q),
+  ...again('Спанч Боб', L.SPONGE_BOB), ...again('Уоббл', L.WOBBLE), ...again('Дядя Сэм', L.UNCLE_SAM), ...quick('Ту-степ', L.TWO_STEP), ...quick('Кэббидж патч', L.CABBAGE_PATCH),
+  ['Финал', L.FINALE],
+])
+
+const FIESTA = make('latin', 'fiesta', 'Фиеста', {
+  file: 'fiesta.mp3', title: 'Do the Pump', artist: 'MrJuan', license: '3.0/fr',
+  source: 'https://freemusicarchive.org/music/MrJuan/12_O_Clock/04_-_MrJuan_-_Do_the_Pump_1854/',
+}, 124, FUNKY, {
+  back: '#a85f00', arches: ['#d81e5b', '#a85f00', '#ffe08a', '#854a00', '#d81e5b', '#a85f00', '#fffaeb'],
+  floor: '#5e3400', podium: ['#9c1240', '#ff8fb1'], flash: '#fffaeb', ink: '#fff',
+  lead: { skin: '#8a4d2e', top: '#d81e5b', pants: '#10355c', shoes: '#fffaeb', sole: '#d81e5b', hair: '#1a0e0a', glove: '#fffaeb', shades: '#10355c' },
+  crew: { skin: '#bf845a', top: '#10355c', pants: '#6e0f30', shoes: '#fffaeb', sole: '#ffe08a', hair: '#1a0e0a', glove: '#ffe08a', shades: '#ffe08a' },
+}, [
+  ...again('Уоббл', L.WOBBLE), ...again('Сьюзи Кью', L.SUSIE_Q), ...again('Вип', L.WHIP), ...again('Хампти', L.HUMPTY),
+  ...again('Пеппер сид', L.PEPPER_SEED), ...again('Кик', L.KICK), ...again('Ви-степ', L.V_STEP), ...again('Уок ит аут', L.WALK_IT_OUT),
+  ...again('Присядка', L.KAZOTSKY), ...again('Смурф', L.SMURF), ...again('Бруклин рок', L.BROOKLYN_ROCK), ...again('Шемрок', L.SHAMROCK),
+  ...again('Чарльстон', L.CHARLESTON), ...again('Ву-чанг', L.WU_CHUNG), ...again('Ту-степ', L.TWO_STEP), ...again('Чикен нудл суп', L.CHICKEN_NOODLE),
+  ['Финал', L.FINALE],
+], [
+  ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Уоббл', L.WOBBLE), ...again('Ви-степ', L.V_STEP), ...quick('Шемрок', L.SHAMROCK), ...quick('Кик', L.KICK),
+  ...again('Бруклин рок', L.BROOKLYN_ROCK), ...again('Ву-чанг', L.WU_CHUNG), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...quick('Вип', L.WHIP), ...quick('Хампти', L.HUMPTY),
+  ...again('Присядка', L.KAZOTSKY), ...again('Тандер клэп', L.THUNDER_CLAP), ...again('Индиан степ', L.INDIAN_STEP), ...quick('Пеппер сид', L.PEPPER_SEED), ...quick('Уок ит аут', L.WALK_IT_OUT),
+  ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Египетский твист', L.EGYPTIAN_TWIST), ...again('Смурф', L.SMURF), ...quick('Ту-степ', L.TWO_STEP), ...quick('Сьюзи Кью', L.SUSIE_Q),
+  ['Финал', L.FINALE],
+])
+
+/** Танцы стоят по категориям: в этом же порядке их листает жест «следующий». */
+export const SONGS: readonly Song[] = [HOOD, JULY, SCHOOL, FUNK, DISCO, BALL, VOLT, FLOOR, OWL, RADIO, NEON, SPICE, CARNIVAL, FIESTA]
 export const seconds = (d: Dance) => d.beats * d.beat

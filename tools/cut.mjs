@@ -11,6 +11,16 @@ const CUTS = {
   july: { file: '15-la-la-love.mp3', bpm: 100, from: 24.195 },
   funk: { file: '08-high-school-snaps.mp3', bpm: 115, from: 150.376 },
   disco: { file: '17-the-architect.mp3', bpm: 120, from: 96.527, hush: [117.857, 118.197] },
+  volt: { file: '12-hella.mp3', bpm: 126, from: 15.328 },
+  school: { file: '13-old-schoolin-radio-edit.mp3', bpm: 95, from: 22.942 },
+  owl: { file: '11-night-owl.mp3', bpm: 129, from: 59.536 },
+  ball: { file: '20-presenterator.mp3', bpm: 130, from: 132.953 },
+  floor: { file: '21-disco-high.mp3', bpm: 129, from: 31.207 },
+  radio: { file: '22-love-love-love.mp3', bpm: 115, from: 8.348 },
+  neon: { file: '23-rock-this-house.mp3', bpm: 125, from: 16.823 },
+  spice: { file: '24-verano-sensual.mp3', bpm: 103, from: 37.307 },
+  carnival: { file: '25-notanico-merengue.mp3', bpm: 120, from: 16.531 },
+  fiesta: { file: '26-do-the-pump.mp3', bpm: 124, from: 65.874 },
 }
 const [dir, only] = process.argv.slice(2)
 const ffmpeg = (args, input) => {

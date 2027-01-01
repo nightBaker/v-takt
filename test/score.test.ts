@@ -50,7 +50,8 @@ describe('уровни', () => {
     const { easy, medium, hard } = song.dances
     expect(easy.keys.length).toBeLessThan(medium.keys.length)
     expect(medium.keys.length).toBeLessThan(hard.keys.length)
-    const clumsy = [easy, medium, hard].map((d) => on(d, { sloppy: 25, wobble: 0.05, delay: 0.12, seed: 3 }).total)
+    // Среднее по трём игрокам: ошибки одного могут случайно лечь на движения одного уровня.
+    const clumsy = [easy, medium, hard].map((d) => [3, 5, 7].reduce((n, seed) => n + on(d, { sloppy: 25, wobble: 0.05, delay: 0.12, seed }).total / 3, 0))
     expect(clumsy[0]!).toBeGreaterThan(clumsy[1]! + 5)
     expect(clumsy[1]!).toBeGreaterThan(clumsy[2]! + 3)
   })
