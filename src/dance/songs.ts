@@ -16,10 +16,21 @@ export interface Theme {
 }
 export interface Outfit { skin: string; top: string; pants: string; shoes: string; sole: string; hair: string; glove: string; shades: string }
 
+/** Записанный трек. Лицензия CC BY разрешает брать его, если назвать автора: подпись видна при выборе танца. */
+export interface Recording {
+  /** Отрезок в public/music, его готовит tools/cut.mjs. */
+  file: string
+  title: string
+  artist: string
+  source: string
+  license: '3.0' | '4.0'
+}
 export interface Song {
   id: string
   name: string
+  /** Что написано на карточке под названием: трек или стиль. */
   style: string
+  track?: Recording
   bpm: number
   theme: Theme
   dances: Record<Level, Dance>
@@ -36,8 +47,9 @@ export const GROOVES = {
 
 export const LEVELS: Record<Level, string> = { easy: 'Лёгкий', medium: 'Средний', hard: 'Сложный' }
 
-const make = (id: string, name: string, style: string, bpm: number, groove: Groove, theme: Theme, medium: Program, hard: Program): Song => ({
-  id, name, style, bpm, theme,
+const make = (id: string, name: string, music: Recording | string, bpm: number, groove: Groove, theme: Theme, medium: Program, hard: Program): Song => ({
+  id, name, bpm, theme,
+  ...(typeof music === 'string' ? { style: music } : { style: music.title, track: music }),
   dances: {
     // По этому ключу хранятся рекорды. Он меняется, только когда меняется длина танца.
     easy: build(`${id}-easy-x4`, 'easy', 60 / bpm, halfTime(medium), groove),
@@ -48,7 +60,10 @@ const make = (id: string, name: string, style: string, bpm: number, groove: Groo
 const { DEEP, FUNKY, HARD, SMOOTH, STIFF } = GROOVES
 
 // «Наш двор» проходит все 16 базовых движений урока.
-const HOOD = make('hood', 'Наш двор', 'хип-хоп', 92, DEEP, {
+const HOOD = make('hood', 'Наш двор', {
+  file: 'hood.mp3', title: 'Griphop', artist: 'Kevin MacLeod', license: '4.0',
+  source: 'https://incompetech.com/music/royalty-free/',
+}, 90, DEEP, {
   back: '#33323b', arches: ['#ff7a1a', '#33323b', '#8e8c99', '#26252c', '#ff7a1a', '#33323b', '#f6efe4'],
   floor: '#1e1d23', podium: ['#8a3d08', '#cfc8bc'], flash: '#ffd9a8', ink: '#fff',
   lead: { skin: '#9a5a36', top: '#ff7a1a', pants: '#26252c', shoes: '#ffffff', sole: '#ff7a1a', hair: '#17110f', glove: '#26252c', shades: '#17110f' },
@@ -67,7 +82,10 @@ const HOOD = make('hood', 'Наш двор', 'хип-хоп', 92, DEEP, {
   ['Бибой', L.BBOY],
 ])
 
-const DISCO = make('disco', 'Полночное диско', 'диско', 120, FUNKY, {
+const DISCO = make('disco', 'Полночное диско', {
+  file: 'disco.mp3', title: 'The Architect', artist: 'Mercury and the Architects', license: '4.0',
+  source: 'https://freemusicarchive.org/music/Mercury_and_the_Architects/Poets__The_Beast_EP/05_Mercury__The_Architects_The_Architect/',
+}, 120, FUNKY, {
   back: '#ef4a2f', arches: ['#ffb3c1', '#ef4a2f', '#ff8f9f', '#d93b22', '#ffb3c1', '#ef4a2f', '#fff0dc'],
   floor: '#c9321c', podium: ['#8f1f17', '#ff9aa9'], flash: '#fff0dc', ink: '#fff',
   lead: { skin: '#b9693f', top: '#ef4a2f', pants: '#2b0d12', shoes: '#fff0dc', sole: '#e3226a', hair: '#2b0d12', glove: '#e3226a', shades: '#e3226a' },
@@ -86,7 +104,10 @@ const DISCO = make('disco', 'Полночное диско', 'диско', 120, 
   ['Финал', L.FINALE],
 ])
 
-const JULY = make('july', 'Жаркий июль', 'реггетон', 100, FUNKY, {
+const JULY = make('july', 'Жаркий июль', {
+  file: 'july.mp3', title: 'La La Love', artist: 'Kellee Maize', license: '3.0',
+  source: 'https://freemusicarchive.org/music/Kellee_Maize/Integration/La_La_Love/',
+}, 100, FUNKY, {
   back: '#0a9c8c', arches: ['#ffd27a', '#0a9c8c', '#6fdcc4', '#07796d', '#ffd27a', '#0a9c8c', '#fff3d6'],
   floor: '#066056', podium: ['#b84a12', '#ffc46b'], flash: '#fff3d6', ink: '#fff',
   lead: { skin: '#a8623a', top: '#ff7a1f', pants: '#0b5f56', shoes: '#fff3d6', sole: '#ff7a1f', hair: '#1d1210', glove: '#d92b5c', shades: '#ffd23f' },
@@ -124,7 +145,10 @@ const VOLT = make('volt', 'Двести двадцать', 'электро', 128
   ['Финал', L.FINALE],
 ])
 
-const FUNK = make('funk', 'Пятничный фанк', 'фанк', 108, FUNKY, {
+const FUNK = make('funk', 'Пятничный фанк', {
+  file: 'funk.mp3', title: 'High School Snaps', artist: 'Broke For Free', license: '3.0',
+  source: 'https://freemusicarchive.org/music/Broke_For_Free/Slam_Funk/Broke_For_Free_-_Slam_Funk_-_06_High_School_Snaps/',
+}, 115, FUNKY, {
   back: '#6a3aa8', arches: ['#ff9d3c', '#6a3aa8', '#b68cf0', '#52298a', '#ff9d3c', '#6a3aa8', '#fff0dc'],
   floor: '#43206f', podium: ['#a84a10', '#ffb765'], flash: '#fff0dc', ink: '#fff0dc',
   lead: { skin: '#8a4b2d', top: '#ff8a1f', pants: '#4a2485', shoes: '#fff0dc', sole: '#ff8a1f', hair: '#241032', glove: '#c2185b', shades: '#fff0dc' },

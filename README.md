@@ -47,7 +47,8 @@
 1. Движения лежат в `src/dance/lesson.ts`: это позы по долям такта. У позы есть манера прихода: `swing` мягко, `hit` резко с отдачей, `flow` без остановок, `hop` прыжком.
    Слишком быстрые для темпа позы отбросит `build` в `choreo.ts`, а тест назовёт такие движения.
 2. В `src/dance/songs.ts` добавьте песню: темп, цвета, манеру качаться (`GROOVES`), программу для среднего и сложного уровня. `again` повторяет движение дважды, `quick` делает то же вдвое быстрее. Лёгкий уровень получается из среднего сам.
-3. Аранжировку напишите в `src/audio/music.ts`, инструменты берите из `synth.ts`. Новая часть музыки начинается каждые четыре такта.
+3. Музыка бывает двух видов. Записанный трек: добавьте его в `CUTS` в `tools/cut.mjs` (темп и секунда, где стоит «раз» первого такта), запустите `node tools/cut.mjs папка-с-треками`, а в песне укажите файл, автора, источник и лицензию.
+   Своя пьеса: напишите аранжировку в `src/audio/music.ts`, инструменты берите из `synth.ts`. Новая часть музыки начинается каждые четыре такта. Такая пьеса нужна и танцу с треком: она играет, если файл не загрузился.
 4. `node tools/film.mjs кадры.jpg '["KICK","REEBOK"]'` покажет движения по кадрам на танцоре.
 5. `npm test` проверит, что точный игрок получает на новом танце максимум, а стоящий на месте почти ничего, и что каждое движение повторяется ровно два раза.
 6. `node tools/video.mjs файл.mp4 hood medium` запишет танец в видео.
@@ -55,7 +56,7 @@
 ## Где что лежит
 
 - `src/dance` скелет, движения, танцы и песни.
-- `src/audio` музыка, которая синтезируется перед танцем, и часы песни.
+- `public/music` отрезки записанных треков. `src/audio` их загрузка, музыка, которая синтезируется перед танцем, и часы песни.
 - `src/pose` камера и распознавание (MediaPipe Pose Landmarker, свой поток на каждого игрока).
 - `src/score` подсчёт очков, серии и калибровка.
 - `src/records.ts` таблица рекордов.
@@ -67,7 +68,15 @@
 
 Three.js (MIT), MediaPipe Tasks Vision 0.10.21 и модели Pose Landmarker (Apache 2.0), шрифты Dela Gothic One и Onest (SIL OFL).
 Версия MediaPipe закреплена намеренно: в версии 1.5.0 библиотека отправляет в Google статистику использования, в 0.10.21 такого адреса нет.
-Танцы, музыка и персонажи сделаны для этой игры.
+
+Музыка по лицензии Creative Commons Attribution: автора обязательно называть, в игре подпись стоит на экране выбора танца. Из треков взяты отрезки, выровнена громкость, добавлен счёт в начале, в The Architect приглушено одно ругательство.
+
+- «Наш двор»: [Griphop](https://incompetech.com/music/royalty-free/), Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- «Жаркий июль»: [La La Love](https://freemusicarchive.org/music/Kellee_Maize/Integration/La_La_Love/), Kellee Maize, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- «Пятничный фанк»: [High School Snaps](https://freemusicarchive.org/music/Broke_For_Free/Slam_Funk/Broke_For_Free_-_Slam_Funk_-_06_High_School_Snaps/), Broke For Free, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- «Полночное диско»: [The Architect](https://freemusicarchive.org/music/Mercury_and_the_Architects/Poets__The_Beast_EP/05_Mercury__The_Architects_The_Architect/), Mercury and the Architects, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+Танцы, персонажи и музыка «Двухсот двадцати» сделаны для этой игры.
 
 ## Публикация
 

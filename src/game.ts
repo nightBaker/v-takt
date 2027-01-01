@@ -181,6 +181,14 @@ export class Game {
       el.onchange = () => this.choose(this.pick, el.value as Level)
     })
     this.showBest()
+    this.showCredit()
+  }
+  /** Автора трека нужно назвать по лицензии. */
+  private showCredit() {
+    const { track } = this.pick
+    $('credit').replaceChildren(...(track ? [
+      'Музыка: ', link(`«${track.title}»`, track.source), `, ${track.artist}, `, link(`CC BY ${track.license}`, `https://creativecommons.org/licenses/by/${track.license}/`), '. Звучит отрезок со счётом в начале.',
+    ] : ['Музыка написана для этой игры.']))
   }
   private showBest() {
     for (const song of SONGS) {
@@ -198,6 +206,7 @@ export class Game {
     $<HTMLInputElement>(`level-${level}`).checked = true
     this.stage.dress(song.theme)
     this.showBest()
+    this.showCredit()
     if (this.phase === 'choosing' && changed) this.preview()
   }
   /** Танцор показывает выбранный танец под его музыку. */
@@ -826,6 +835,12 @@ export class Game {
     void this.toDance()
   }
   private gesture: 'again' | 'next' | null = null
+}
+
+function link(text: string, href: string): HTMLAnchorElement {
+  const a = document.createElement('a')
+  Object.assign(a, { textContent: text, href, target: '_blank', rel: 'noopener' })
+  return a
 }
 
 function lagText(s: Summary): string {

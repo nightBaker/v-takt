@@ -1,4 +1,4 @@
-// Музыка собственного сочинения: по одной пьесе на каждую песню и счёт для калибровки.
+// Музыка танцев: записанные треки, запасные пьесы собственного сочинения и счёт для калибровки.
 import { CALIBRATION } from '../dance/choreo'
 import type { Song } from '../dance/songs'
 import { Synth } from './synth'
@@ -278,7 +278,23 @@ function hood(k: Score) {
 
 const PIECES: Record<string, (k: Score) => void> = { hood, disco, july, volt, funk }
 
+/** Записанный трек. Браузеры по-разному обрезают начало mp3, поэтому первая доля отсчитывается от первого щелчка в самой записи. */
+async function loadSong(song: Song, file: string): Promise<Track> {
+  const r = await fetch(new URL(`music/${file}`, document.baseURI))
+  if (!r.ok) throw new Error(`${file}: ${r.status}`)
+  const buffer = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(await r.arrayBuffer())
+  const click = buffer.getChannelData(0).findIndex((x) => Math.abs(x) > 0.25)
+  if (click < 0 || click > buffer.sampleRate / 2) throw new Error(`${file}: нет счёта в начале`)
+  return { buffer, zero: click / buffer.sampleRate + COUNT_IN_BEATS * (60 / song.bpm) }
+}
+
+/** Если трек не загрузился, танец идёт под свою пьесу в том же темпе. */
 export function renderSong(song: Song): Promise<Track> {
+  if (!song.track) return composeSong(song)
+  return loadSong(song, song.track.file).catch((e: unknown) => { console.warn('Трек не загрузился', e); return composeSong(song) })
+}
+
+function composeSong(song: Song): Promise<Track> {
   const k = new Score(60 / song.bpm, song.dances.medium.beats, 2.4)
   PIECES[song.id]!(k)
   return k.render()
