@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c"></canvas>
+<script type="module">
+// Раскадровка: танцор через каждые полдоли. window.film(['ROCK', 'RAP']) возвращает картинку, ряд на движение.
+import { Stage } from '/src/view/stage.ts'
+import { build, poseAt, STAND } from '/src/dance/choreo.ts'
+import * as M from '/src/dance/lesson.ts'
+import { GROOVES, SONGS } from '/src/dance/songs.ts'
+const src = document.getElementById('c'), s = new Stage(src), W = 150, H = 190
+s.showCrew(false); s.resize(W * 2, H * 2)
+window.film = (names, { step = 0.5, song = 'hood', groove = 'DEEP', bpm = 92 } = {}) => {
+  s.dress((SONGS.find((x) => x.id === song) ?? SONGS[0]).theme)
+  const n = Math.round(4 / step), out = document.createElement('canvas'); out.width = n * W; out.height = names.length * H; const g = out.getContext('2d')
+  names.forEach((name, r) => {
+    const d = build('x', 'hard', 60 / bpm, [['', M[name]], ['', M[name]]], GROOVES[groove])
+    for (let i = 0; i < n; i++) { const b = 4 + i * step; s.draw(poseAt(d, b), b, 0); g.drawImage(src, i * W, r * H, W, H) }
+    g.fillStyle = '#fff'; g.font = 'bold 14px sans-serif'; g.fillText(name, 4, r * H + 15)
+  })
+  return out.toDataURL('image/jpeg', 0.85)
+}
+window.ready = true
+</script>

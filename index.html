@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script src="./remote.js"></script>
+<title>В такт</title>
+<meta name="claude:search" content="Танцевальная игра в браузере: на сцене танцуют 3D-танцоры, один или два игрока повторяют движения перед камерой, игра считает точность и попадание в такт и называет победителя. Ритм-игра, похожая на Just Dance. Пять танцев с движениями из уроков хип-хопа, каждое повторяется дважды. Своя музыка у каждого танца, три уровня сложности, серии точных движений и таблица рекордов. Яркая эстрадная сцена, у каждой песни свои цвета.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+</head>
+<body data-screen="title">
+<main id="app">
+  <section id="stage" aria-label="Сцена с танцорами">
+    <canvas id="scene"></canvas>
+    <p id="call" aria-live="polite"></p>
+    <div id="moveName"><small></small><p></p><div id="reps" aria-hidden="true"></div></div>
+  </section>
+
+  <section id="intro">
+    <h1>В такт</h1>
+    <p id="problem" role="alert" hidden></p>
+    <p class="lead">Повторяйте движения за танцором. Камера сравнит вас с ним: насколько точно и насколько в ритм.</p>
+    <fieldset id="count">
+      <legend>Сколько игроков</legend>
+      <label><input type="radio" name="players" id="players2" value="2" checked><span>Двое</span></label>
+      <label><input type="radio" name="players" id="players1" value="1"><span>Один</span></label>
+    </fieldset>
+    <fieldset id="cams" hidden>
+      <legend>Какой камерой снимать</legend>
+      <label><input type="radio" name="camera" id="camBack" value="environment" checked><span>Задней, на телевизор</span></label>
+      <label><input type="radio" name="camera" id="camFront" value="user"><span>Передней</span></label>
+    </fieldset>
+    <button id="start" class="primary" type="button">Танцевать</button>
+    <button id="demo" class="quiet" type="button">Посмотреть демо без камеры</button>
+    <p class="note">Нужны камера, звук и примерно 3 метра свободного места. Видео обрабатывается на вашем устройстве и никуда не отправляется.</p>
+    <div id="tvHelp" hidden>
+      <h2>Как играть на телевизоре</h2>
+      <ol>
+        <li>Включите повтор экрана. На iPhone откройте Пункт управления и нажмите «Повтор экрана». На Android эта кнопка называется «Трансляция» или Smart View.</li>
+        <li>Разрешите экрану поворачиваться и поставьте телефон горизонтально под телевизором, задней камерой к игрокам.</li>
+        <li>Нажмите «Танцевать», сверьте звук с картинкой и отойдите примерно на 3 метра.</li>
+      </ol>
+      <p>Кабель HDMI отстаёт меньше, чем трансляция по Wi-Fi.</p>
+    </div>
+  </section>
+
+  <section id="songs">
+    <h2>Выберите танец</h2>
+    <div id="songList" role="radiogroup" aria-label="Танец"></div>
+    <fieldset id="levels" aria-label="Сложность">
+      <label><input type="radio" name="level" id="level-easy" value="easy"><span>Лёгкий</span></label>
+      <label><input type="radio" name="level" id="level-medium" value="medium"><span>Средний</span></label>
+      <label><input type="radio" name="level" id="level-hard" value="hard"><span>Сложный</span></label>
+    </fieldset>
+    <div class="row">
+      <button id="go" class="primary" type="button">Поехали</button>
+      <button id="songsBack" class="quiet" type="button">Назад</button>
+    </div>
+    <p class="note">Каждое движение идёт два раза подряд, потом начинается следующее. Три точных повтора подряд начинают серию с добавкой к очкам.</p>
+  </section>
+
+  <section id="setup">
+    <div id="view"><canvas id="mirror" aria-label="Вид с камеры"></canvas></div>
+    <div id="spots">
+      <p class="spot p0" id="spot0"></p>
+      <p class="spot p1" id="spot1"></p>
+    </div>
+    <div id="setupBar">
+      <p id="setupText"></p>
+      <progress id="loading" max="1" value="0" aria-label="Загрузка"></progress>
+      <button id="wide" class="quiet dark" type="button" hidden>Широкий угол</button>
+      <button id="nextCamera" class="quiet dark" type="button" hidden>Другая камера</button>
+      <button id="openSync" class="quiet dark" type="button" hidden>Звук и картинка</button>
+      <button id="armsOnly" class="quiet dark" type="button" hidden>Играть только руками</button>
+      <button id="cancel" class="quiet dark" type="button">Назад</button>
+    </div>
+  </section>
+
+  <section id="sync">
+    <div id="target" aria-hidden="true"><i id="ring"></i><i id="dot"></i></div>
+    <div id="syncText">
+      <h2>Сверим звук с картинкой</h2>
+      <p>Смотрите на телевизор. Кольцо должно сходиться с кругом точно на удар.</p>
+      <div class="row">
+        <button id="soundLate" class="step" type="button">Звук отстаёт</button>
+        <button id="soundEarly" class="step" type="button">Звук спешит</button>
+        <output id="shift">0 мс</output>
+      </div>
+      <button id="syncDone" class="primary" type="button">Совпадает</button>
+    </div>
+  </section>
+
+  <article class="player p0" id="player0">
+    <header><h2>Игрок 1</h2><output class="points">0</output><p class="streak"></p></header>
+    <canvas class="view"></canvas>
+    <p class="verdict" aria-live="off"></p>
+    <div class="meter" aria-hidden="true"><i></i></div>
+  </article>
+  <article class="player p1" id="player1">
+    <header><h2>Игрок 2</h2><output class="points">0</output><p class="streak"></p></header>
+    <canvas class="view"></canvas>
+    <p class="verdict" aria-live="off"></p>
+    <div class="meter" aria-hidden="true"><i></i></div>
+  </article>
+
+  <section id="track" aria-label="Следующие движения"><canvas id="cards"></canvas></section>
+
+  <section id="results">
+    <div id="fall" aria-hidden="true"></div>
+    <header><h2 id="winner"></h2><p id="newRecord" hidden>Новый рекорд</p><p id="danceName"></p></header>
+    <div id="table"></div>
+    <p id="gesture"></p>
+    <div class="row">
+      <button id="again" class="primary" type="button">Ещё раз</button>
+      <button id="other" class="quiet" type="button">Другой танец</button>
+      <button id="recalibrate" class="quiet" type="button">Измерить задержку заново</button>
+      <button id="finish" class="quiet" type="button">Закончить</button>
+    </div>
+    <p id="resultNote" class="note"></p>
+  </section>
+
+  <button id="exit" type="button">Выйти</button>
+</main>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

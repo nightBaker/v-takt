@@ -1,0 +1,98 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#888"><canvas id="v" width="1280" height="720"></canvas>
+<script type="module">
+// Проверка всей цепочки: синтетические игроки -> распознавание -> очки. Не в реальном времени.
+import { Scene, PerspectiveCamera, WebGLRenderer, AmbientLight, DirectionalLight, Mesh, PlaneGeometry, MeshLambertMaterial, Color } from 'three'
+import { Dancer } from '/src/view/dancerMesh.ts'
+import { CALIBRATION, STAND, poseAt } from '/src/dance/choreo.ts'
+import { SONGS } from '/src/dance/songs.ts'
+import { mirrorPose } from '/src/dance/rig.ts'
+import { bodyToLimbs } from '/src/pose/landmarks.ts'
+import { zoneOf, ownsBody } from '/src/pose/zones.ts'
+import { referenceOf, poseToLimbs, LIMBS } from '/src/score/limbs.ts'
+import { LimbSeries } from '/src/score/series.ts'
+import { scoreMove, summarize } from '/src/score/score.ts'
+import { calibrate } from '/src/score/calibrate.ts'
+
+// ?song=volt-hard выбирает танец, без него идёт «Полночное диско» на среднем уровне.
+const wanted = new URLSearchParams(location.search).get('song')
+const DANCE = SONGS.flatMap((s) => Object.values(s.dances)).find((d) => d.id === wanted) ?? SONGS[0].dances.medium
+const cv = document.getElementById('v')
+const r = new WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); r.setSize(1280, 720, false)
+const scene = new Scene(); scene.background = new Color('#b9b2a6')
+const cam = new PerspectiveCamera(42, 16 / 9, 0.1, 50); cam.position.set(0, 1.0, 3.3); cam.lookAt(0, 0.98, 0)
+scene.add(new AmbientLight('#fff', 1.7)); const d = new DirectionalLight('#fff', 1.6); d.position.set(1, 3, 4); scene.add(d)
+const floor = new Mesh(new PlaneGeometry(20, 20), new MeshLambertMaterial({ color: '#7d6a55' })); floor.rotation.x = -Math.PI / 2; scene.add(floor)
+const look = (top, pants, skin, hair) => ({ skin, top, pants, shoes: '#eeeeee', sole: '#cccccc', hair, glove: skin, shades: '#3a2a22' })
+const people = [new Dancer(look('#3b6ea5', '#30323a', '#d9a27e', '#3a2416')), new Dancer(look('#5e7d4f', '#51463c', '#8d5a3c', '#15100e'))]
+people.forEach((p) => scene.add(p.group))
+const workers = []
+window.boot = async (model) => {
+  for (let i = 0; i < 2; i++) {
+    const w = new Worker('/pose-worker.js'); workers.push(w)
+    await new Promise((ok, no) => { w.onmessage = (e) => e.data.type === 'ready' ? ok() : no(new Error(e.data.message)); w.postMessage({ type: 'init', wasm: '/wasm', model, delegate: 'CPU' }) })
+  }
+}
+let id = 0, clock = 1000
+const detect = (i, bitmap, ts) => new Promise((ok, no) => { workers[i].onmessage = (e) => e.data.type === 'pose' ? ok(e.data) : no(new Error(e.data.message)); workers[i].postMessage({ type: 'frame', id: id++, ts, bitmap }, [bitmap]) })
+const A = 1280 / 720
+// Камера снимает не зеркально, а танцор повёрнут к зрителю, поэтому игрок = отражённая поза.
+async function frame(poses, ts) {
+  people.forEach((p, i) => { p.group.visible = !!poses[i]; if (poses[i]) { p.group.position.x = i === 0 ? 0.95 : -0.95; p.group.scale.setScalar(i === 0 ? 0.98 : 0.86); p.pose(mirrorPose(poses[i])) } })
+  r.render(scene, cam)
+  return Promise.all([0, 1].map(async (i) => {
+    const z = zoneOf(i, 2), sx = Math.round(z.x0 * 1280), sw = Math.round((z.x1 - z.x0) * 1280)
+    const bmp = await createImageBitmap(cv, sx, 0, sw, 720, { resizeHeight: 480, resizeWidth: Math.round(sw * 480 / 720) })
+    const res = await detect(i, bmp, ts)
+    if (!res.points) return { ms: res.ms, body: null }
+    const body = []
+    for (let k = 0; k < 33; k++) body.push({ x: (1 - (z.x0 + res.points[k * 3] * (z.x1 - z.x0))) * A, y: res.points[k * 3 + 1], v: res.points[k * 3 + 2] })
+    const u = (body[23].x + body[24].x) / 2 / A
+    return { ms: res.ms, body: ownsBody(i, 2, u) ? body : null }
+  }))
+}
+const err = (a, b, k) => Math.acos(Math.max(-1, Math.min(1, a.x[k] * b.x[k] + a.y[k] * b.y[k]))) * 180 / Math.PI
+// bots: функции (доля) -> поза; delays в секундах
+window.runDance = async ({ which = 'dance', delays = [0, 0], fps = 30, from = 0, to = 64, kinds = ['good', 'good'] }) => {
+  const dance = which === 'dance' ? DANCE : CALIBRATION, BEAT = dance.beat
+  const series = [new LimbSeries(), new LimbSeries()], errs = LIMBS.map(() => []), ms = []; let lost = [0, 0], n = 0
+  const mk = { good: (b) => poseAt(dance, b), idle: () => STAND, none: () => null, mirror: (b) => mirrorPose(poseAt(dance, b)) }
+  clock += 2000
+  for (let t = from * BEAT - 0.9; t < to * BEAT + 1; t += 1 / fps, n++) {
+    const poses = delays.map((dl, i) => mk[kinds[i]]((t - dl) / BEAT))
+    const out = await frame(poses, clock + (t - from * BEAT + 1) * 1000)
+    out.forEach((o, i) => {
+      ms.push(o.ms)
+      if (!o.body) { lost[i]++; return }
+      const f = bodyToLimbs(o.body); series[i].push(t, f)
+      if (poses[i]) { const g = poseToLimbs(poses[i]); LIMBS.forEach((_, k) => { if (f.c[k] && g.c[k] > 0.6) errs[k].push(err(f, g, k)) }) }
+    })
+  }
+  clock += (to - from) * BEAT * 1000 + 3000
+  const med = (v, q = 0.5) => { const s = [...v].sort((a, b) => a - b); return s.length ? +s[Math.floor(q * (s.length - 1))].toFixed(1) : null }
+  const res = { frames: n, lost, ms: med(ms), errMedian: Object.fromEntries(LIMBS.map((l, k) => [l, [med(errs[k]), med(errs[k], 0.9)]])) }
+  if (which === 'dance') {
+    const moves = DANCE.moves.filter((m) => m.start >= from && m.start + m.beats <= to)
+    const delay = window.useDelay ?? 0
+    res.score = series.map((s) => { const all = moves.map((m) => scoreMove(referenceOf(DANCE), s, m, delay, 'full')); const u = summarize(all); return { acc: +u.accuracy.toFixed(1), tim: +u.timing.toFixed(1), total: +u.total.toFixed(1), lag: u.lag === null ? null : Math.round(u.lag * 1000), moves: all.map((m, i) => `${moves[i].name}:${Math.round(m.accuracy * 100)}/${m.lag === null ? '-' : Math.round(m.lag * 1000)}`).join(' ') } })
+  } else { res.cal = [calibrate(series), calibrate([series[0]]), calibrate([series[1]])]; window.useDelay = undefined }
+  return res
+}
+window.shot = async (beat) => {
+  const p = poseAt(DANCE, beat); let out
+  for (let i = 0; i < 6; i++) out = await frame([p, p], (clock += 40))
+  const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const g = c.getContext('2d')
+  g.translate(1280, 0); g.scale(-1, 1); g.drawImage(cv, 0, 0); g.setTransform(1, 0, 0, 1, 0, 0)
+  out.forEach((o, i) => { if (!o.body) return; g.fillStyle = i ? '#ffc91a' : '#1f45e6'; o.body.forEach((q) => { g.beginPath(); g.arc(q.x * 720, q.y * 720, 5, 0, 7); g.fill() }) })
+  return c.toDataURL('image/png')
+}
+// Картинка для самопроверки распознавания на незнакомом устройстве и точки, которые на ней должны найтись.
+window.selfTest = async () => {
+  people[1].group.visible = false; people[0].group.visible = true; people[0].group.position.x = 0; people[0].group.scale.setScalar(1)
+  people[0].pose(mirrorPose(poseAt(DANCE, 8))); r.render(scene, cam)
+  const c = document.createElement('canvas'); c.width = 360; c.height = 480; c.getContext('2d').drawImage(cv, 370, 0, 540, 720, 0, 0, 360, 480)
+  const jpg = c.toDataURL('image/jpeg', 0.85); const img = new Image(); img.src = jpg; await img.decode()
+  const res = await detect(0, await createImageBitmap(img), (clock += 5000))
+  return { jpg, points: [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].map((i) => [i, +res.points[i * 3].toFixed(3), +res.points[i * 3 + 1].toFixed(3)]) }
+}
+window.ready = true
+</script>

@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/src/style.css"><body><canvas id="c"></canvas><canvas id="o"></canvas>
+<script type="module">
+// Танец покадрово: сцена, название движения и счётчик повторов. Картинки забирает tools/video.mjs.
+import { Stage } from '/src/view/stage.ts'
+import { poseAt, repeatAt } from '/src/dance/choreo.ts'
+import { SONGS, LEVELS } from '/src/dance/songs.ts'
+const src = document.getElementById('c'), out = document.getElementById('o'), g = out.getContext('2d')
+let stage, song, dance, W, H
+window.setup = async (id, level, w, h) => {
+  [W, H] = [w, h]; out.width = w; out.height = h
+  await Promise.all([document.fonts.load('40px Dela', 'АяATL4'), document.fonts.load('600 40px Onest', 'АяATL4')])
+  song = SONGS.find((s) => s.id === id); dance = song.dances[level]
+  stage = new Stage(src); stage.dress(song.theme); stage.resize(w, h)
+  return { beats: dance.beats, beat: dance.beat, name: song.name, level: LEVELS[level] }
+}
+window.frame = (beat) => {
+  stage.draw(poseAt(dance, beat), beat, beat >= 0 && beat < dance.beats ? 1 : 0.35)
+  g.drawImage(src, 0, 0, W, H)
+  const r = beat >= 0 ? repeatAt(dance, beat) : null
+  const u = H / 540, plate = (x, y, w, h) => { g.fillStyle = '#2b0d12'; g.beginPath(); g.roundRect(x, y, w, h, 12 * u); g.fill() }
+  g.textBaseline = 'middle'
+  g.font = `${32 * u}px Dela`
+  const text = r ? r.name : song.name, w = g.measureText(text).width, dots = r && r.of > 1 ? r.of : 0
+  plate(16 * u, 16 * u, w + 36 * u + dots * 26 * u, 60 * u)
+  g.fillStyle = g.strokeStyle = '#fff0dc'; g.fillText(text, 34 * u, 47 * u)
+  for (let i = 0; i < dots; i++) { g.beginPath(); g.arc(34 * u + w + (22 + i * 26) * u, 46 * u, 8 * u, 0, 7); g.lineWidth = 3 * u; g.stroke(); if (i < r.nth) g.fill() }
+  if (r && r.nth === r.of && r.next) {
+    g.font = `600 ${22 * u}px Onest`
+    const t = `Дальше: ${r.next}`, tw = g.measureText(t).width
+    plate(W - tw - 48 * u, 16 * u, tw + 32 * u, 48 * u); g.fillStyle = '#fff0dc'; g.fillText(t, W - tw - 32 * u, 41 * u)
+  }
+  return out.toDataURL('image/jpeg', 0.92)
+}
+window.ready = true
+</script>

@@ -1,0 +1,9 @@
+<!doctype html><script type="module">
+import { renderSong, renderCalibration } from '/src/audio/music.ts'
+import { SONGS } from '/src/dance/songs.ts'
+window.names = [...SONGS.map((s) => s.id), 'calibration']
+window.go = async (n) => { const t = performance.now(); const { buffer: b, zero } = await (SONGS[n] ? renderSong(SONGS[n]) : renderCalibration()); const ms = performance.now() - t
+ const L = b.getChannelData(0), R = b.getChannelData(1); const i16 = new Int16Array(L.length * 2); for (let i = 0; i < L.length; i++) { i16[2*i] = L[i]*32767; i16[2*i+1] = R[i]*32767 }
+ let s = ''; const u = new Uint8Array(i16.buffer); for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode(...u.subarray(i, i + 32768)); return { ms, zero, len: b.duration, bpm: SONGS[n]?.bpm ?? 120, pcm: btoa(s) } }
+window.ready = true
+</script>

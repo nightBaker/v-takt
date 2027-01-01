@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c"></canvas>
+<script type="module">
+import { Stage } from '/src/view/stage.ts'
+import { poseAt } from '/src/dance/choreo.ts'
+import { SONGS } from '/src/dance/songs.ts'
+// ?song=july выбирает танец и его цвета.
+const song = SONGS.find((x) => x.id === new URLSearchParams(location.search).get('song')) ?? SONGS[0], DANCE = song.dances.medium
+const t0 = performance.now()
+const s = new Stage(document.getElementById('c'))
+s.dress(song.theme)
+console.log('build ms', Math.round(performance.now() - t0))
+window.show = (beat, w, h, crew = true) => { s.showCrew(crew); s.resize(w, h); s.draw(poseAt(DANCE, beat), beat, 1); return document.getElementById('c').toDataURL('image/png') }
+window.ready = true
+</script>

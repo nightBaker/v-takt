@@ -1,0 +1,4 @@
+// Отдаёт dist с жёсткими правилами безопасности: ни одного запроса наружу.
+import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join, normalize } from 'node:path'
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.woff2': 'font/woff2' }
+http.createServer(async (q, s) => { const p = normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)); try { const f = await readFile(join('dist', p === '/' ? 'index.html' : p)); s.writeHead(200, { 'content-type': T[extname(p === '/' ? 'a.html' : p)] ?? 'application/octet-stream', 'content-security-policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' data: blob:; media-src 'self' data: blob: mediastream:; style-src 'self' 'unsafe-inline'" }); s.end(f) } catch { s.writeHead(404); s.end() } }).listen(5300, '127.0.0.1')
