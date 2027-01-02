@@ -77,7 +77,10 @@ export function periodOf(s: LimbSeries, t0: number, t1: number): number {
   for (let lag = 0.4; lag < Math.min(4.5, (t1 - t0) * 0.6); lag += 0.02) lags.push(lag)
   const d = lags.map(far), low = Math.min(...d), high = Math.max(...d)
   const i = d.findIndex((v, n) => n > 0 && v <= d[n - 1]! && v <= (d[n + 1] ?? Infinity) && v < low + 0.2 * (high - low))
-  return lags[i < 0 ? d.indexOf(low) : i]!
+  if (i >= 0) return lags[i]!
+  // Чёткого повтора нет: самый короткий сдвиг похож всегда, но это не период. Берётся лучшая из впадин.
+  const dips = d.flatMap((v, n) => (n > 0 && n < d.length - 1 && v <= d[n - 1]! && v <= d[n + 1]! ? [n] : []))
+  return lags[dips.sort((a, b) => d[a]! - d[b]!)[0] ?? d.indexOf(low)]!
 }
 
 /** У нас круг часто состоит из двух сторон, у живого может быть одна: поэтому подходит и половина, и два периода. */
