@@ -1,5 +1,5 @@
 // Перевод точек тела из MediaPipe в общий язык направлений (score/limbs).
-import { LIMB_COUNT, newFrame, setLimb, type LimbFrame } from '../score/limbs'
+import { LIMB_COUNT, depthOf, newFrame, setLimb, type LimbFrame } from '../score/limbs'
 import { POINT } from './protocol'
 
 /** v: видимость, solid: та же точка в метрах, Z к камере. */
@@ -39,10 +39,9 @@ const mid = (b: Body, ids: readonly number[]): Point => {
 /** Длина частей тела в долях корпуса, если они видны во всю длину: плечо, предплечье, бедро, голень. */
 const USUAL = [0.58, 0.51, 0.82, 0.81] as const
 const SIZE_OF = [-1, 0, 1, 0, 1, 2, 3, 2, 3, -1] as const
-/** У людей пропорции отличаются примерно настолько, остальное уже ошибка или одежда. */
-const SPREAD = 0.14
-/** Сколько в глубине от объёмной модели распознавания; остальное от того, насколько часть тела укоротилась на картинке. */
-const MODEL_SHARE = 0.3
+/** У людей пропорции отличаются примерно настолько, остальное уже ошибка или одежда. Вниз запас мал: у того, кто
+ *  много тянет руки к камере, они всё время кажутся короткими, и настоящая длина забылась бы. */
+const SHORTER = 0.03, LONGER = 0.14
 
 /** Переводит точки одного игрока в направления и по ходу дела уточняет его пропорции. */
 export class Reader {
@@ -63,9 +62,7 @@ export class Reader {
       if (size >= 0) {
         const part = len / torso
         this.learn(size, part)
-        // Знак глубины знает только модель, а величину точнее показывает укорочение.
-        const flat = Math.min(1, part / this.full[size]!)
-        z = Math.sign(z) * (MODEL_SHARE * Math.abs(z) + (1 - MODEL_SHARE) * Math.sqrt(1 - flat * flat))
+        z = depthOf(z, part / this.full[size]!)
       }
       setLimb(f, k, dx, dy, z, 1)
     }
@@ -77,7 +74,7 @@ export class Reader {
     const usual = USUAL[size]!
     if (part > usual * 1.5) return
     const next = this.full[size]! + usual * 0.0015 * (part > this.full[size]! ? 9 : -1)
-    this.full[size] = Math.max(usual * (1 - SPREAD), Math.min(usual * (1 + SPREAD), next))
+    this.full[size] = Math.max(usual * (1 - SHORTER), Math.min(usual * (1 + LONGER), next))
   }
 }
 

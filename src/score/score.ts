@@ -17,10 +17,13 @@ const SAMPLE_STEP = LAG_STEP * STRIDE
 /** Разница меньше этой доли от максимума без серий считается ничьей: это уровень шума измерения. */
 export const TIE_SHARE = 0.01
 
+/** Даже безупречного игрока камера узнаёт не целиком: это и считается полной точностью. */
+const SEEN_BEST = 0.94
+
 export type BodyMode = 'full' | 'upper'
 
 /** Настолько камера ошибается в глубине (в синусах): такая разница не считается. Плечо она видит хуже остального. */
-const DEPTH_FREE = Float32Array.from({ length: LIMB_COUNT }, (_, k) => (k === 1 || k === 3 ? 0.45 : 0.35))
+const DEPTH_FREE = Float32Array.from({ length: LIMB_COUNT }, (_, k) => (k === 1 || k === 3 ? 0.5 : 0.4))
 
 /** Косинус угла между частью тела k у игрока p и у танцора r. free: сколько разницы в глубине простить. */
 function cosine(p: LimbFrame, r: LimbFrame, k: number, free: number): number {
@@ -29,7 +32,10 @@ function cosine(p: LimbFrame, r: LimbFrame, k: number, free: number): number {
   return Math.max(-1, Math.min(1, dot))
 }
 /** Сходство части тела: 1 при совпадении, 0 при большой ошибке. */
-export const limbSim = (table: Float32Array, p: LimbFrame, r: LimbFrame, k: number) => table[Math.round((cosine(p, r, k, DEPTH_FREE[k]!) + 1) * 1000)]!
+export function limbSim({ table, deep }: Rules, p: LimbFrame, r: LimbFrame, k: number): number {
+  const i = Math.round((cosine(p, r, k, DEPTH_FREE[k]!) + 1) * 1000), share = Math.min(1, Math.abs(r.z[k]!) * 2.5)
+  return table[i]! + (deep[i]! - table[i]!) * share
+}
 
 /** Веса частей тела для отрезка: сильнее весит то, что в этом движении работает. */
 function windowWeights(ref: Reference, t0: number, t1: number, mode: BodyMode): Float32Array {
@@ -49,7 +55,7 @@ function windowWeights(ref: Reference, t0: number, t1: number, mode: BodyMode): 
 }
 
 /** Сходство на отрезке; 0 = как будто стоит на месте, 1 = полное совпадение. */
-function skill({ table }: Rules, refs: LimbFrame[], grid: LimbFrame[], shift: number, w: Float32Array): number {
+function skill(rules: Rules, refs: LimbFrame[], grid: LimbFrame[], shift: number, w: Float32Array): number {
   let got = 0, idle = 0, sum = 0
   for (let n = 0; n < refs.length; n++) {
     const r = refs[n]!
@@ -57,10 +63,10 @@ function skill({ table }: Rules, refs: LimbFrame[], grid: LimbFrame[], shift: nu
     for (let k = 0; k < LIMB_COUNT; k++) {
       const wk = w[k]! * r.c[k]!
       if (wk === 0) continue
-      const base = limbSim(table, IDLE, r, k)
+      const base = limbSim(rules, IDLE, r, k)
       // Невидимая часть тела считается неподвижной, иначе было бы выгодно выйти из кадра.
       const c = p.c[k]!
-      const sim = c > 0 ? c * limbSim(table, p, r, k) + (1 - c) * base : base
+      const sim = c > 0 ? c * limbSim(rules, p, r, k) + (1 - c) * base : base
       got += wk * sim
       idle += wk * base
       sum += wk
@@ -96,7 +102,7 @@ export function fitLag(
   let a = i, b = i
   while (a > 0 && values[a - 1]! >= level) a--
   while (b < values.length - 1 && values[b + 1]! >= level) b++
-  return { lag: (lagOf(a) + lagOf(b)) / 2, skill: Math.max(0, Math.min(1, top)) }
+  return { lag: (lagOf(a) + lagOf(b)) / 2, skill: Math.max(0, Math.min(1, top / SEEN_BEST)) }
 }
 
 export interface MoveScore {
@@ -148,7 +154,7 @@ export function liveMatch(ref: Reference, f: LimbFrame, t: number, mode: BodyMod
     if (!inMode(k, mode)) continue
     const w = LIMB_WEIGHT[k]! * r.c[k]!
     sum += w
-    got += w * f.c[k]! * limbSim(ref.rules.table, f, r, k)
+    got += w * f.c[k]! * limbSim(ref.rules, f, r, k)
   }
   return sum ? got / sum : 0
 }

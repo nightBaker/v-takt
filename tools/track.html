@@ -51,18 +51,22 @@ async function frame(poses, ts) {
 }
 const err = (a, b, k) => Math.acos(Math.max(-1, Math.min(1, a.x[k] * b.x[k] + a.y[k] * b.y[k]))) * 180 / Math.PI
 const readers = [new Reader(), new Reader()]
+// Игрок, который не двигается вперёд и назад: руки и ноги ходят только вбок и вверх.
+const flatten = (p) => { const arm = (q) => ({ ua: [q.ua[0], 4], fa: [q.fa[0], 10] }), foot = (f) => ({ ...f, z: 0, y: Math.min(f.y, 0.3) }); return { ...p, hipZ: 0, turn: 0, spinePitch: 4, armL: arm(p.armL), armR: arm(p.armR), footL: foot(p.footL), footR: foot(p.footR) } }
 // bots: функции (доля) -> поза; delays в секундах
 window.runDance = async ({ which = 'dance', delays = [0, 0], fps = 30, from = 0, to = 64, kinds = ['good', 'good'] }) => {
   const dance = which === 'dance' ? DANCE : CALIBRATION, BEAT = dance.beat
   const series = [new LimbSeries(), new LimbSeries()], errs = LIMBS.map(() => []), deep = LIMBS.map(() => []), ms = []; let lost = [0, 0], n = 0
-  const mk = { good: (b) => poseAt(dance, b), idle: () => STAND, none: () => null, mirror: (b) => mirrorPose(poseAt(dance, b)) }
+  const mk = { good: (b) => poseAt(dance, b), idle: () => STAND, none: () => null, mirror: (b) => mirrorPose(poseAt(dance, b)), flat: (b) => flatten(poseAt(dance, b)) }
   clock += 2000
+  const rec = (window.rec = [])
   for (let t = from * BEAT - 0.9; t < to * BEAT + 1; t += 1 / fps, n++) {
     const poses = delays.map((dl, i) => mk[kinds[i]]((t - dl) / BEAT))
     const out = await frame(poses, clock + (t - from * BEAT + 1) * 1000)
     out.forEach((o, i) => {
       ms.push(o.ms)
       if (!o.body) { lost[i]++; return }
+      rec.push([i, +t.toFixed(4), o.body.map((q) => [q.x, q.y, q.v, ...q.solid].map((v) => +v.toFixed(4)))])
       const f = readers[i].limbs(o.body); series[i].push(t, f)
       if (poses[i]) { const g = poseToLimbs(poses[i]); LIMBS.forEach((_, k) => { if (!f.c[k]) return; if (Math.abs(g.z[k]) < 0.8) errs[k].push(err(f, g, k)); deep[k].push(Math.abs(f.z[k] - g.z[k])) }) }
     })

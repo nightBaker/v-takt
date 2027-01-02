@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { CALIBRATION, REPEATS, STAND, poseAt, repeatAt, type Dance, type Level } from '../src/dance/choreo'
 import { LEVELS, SONGS, seconds } from '../src/dance/songs'
-import { buildReference, LIMBS, LIMB_COUNT, REF_PAD, REF_RATE } from '../src/score/limbs'
+import { solveJoints, type Joints } from '../src/dance/rig'
+import { buildReference } from '../src/score/limbs'
 import { calibrate } from '../src/score/calibrate'
 import { scoreMove, summarize, winner, type BodyMode, type MoveScore } from '../src/score/score'
 import { ceiling, tally } from '../src/score/streak'
@@ -10,6 +11,7 @@ import { passesSelfTest } from '../src/pose/selftest'
 import { POINT } from '../src/pose/protocol'
 import { gauss, play, rng, type Bot } from './players'
 
+const BONES = ['shL elL', 'elL wrL', 'shR elR', 'elR wrR', 'hiL knL', 'knL anL', 'hiR knR', 'knR anR', 'hiL hiR', 'shL shR'].map((b) => b.split(' ') as [keyof Joints & 'shL', keyof Joints & 'elL'])
 const DANCE = SONGS[0]!.dances.medium
 const ref = buildReference(DANCE)
 const ALL = SONGS.flatMap((song) => (Object.keys(LEVELS) as Level[]).map((l) => [song.dances[l].id, song.dances[l]] as const))
@@ -20,20 +22,23 @@ const run = (s: LimbSeries, delay = 0, mode: BodyMode = 'full') =>
 const bot = (b: Bot, delay = 0, mode: BodyMode = 'full') => run(play(DANCE, b), delay, mode)
 
 describe.each(ALL)('танец %s', (_, d) => {
-  const r = buildReference(d)
   it('длится от одной до полутора минут', () => {
     expect(seconds(d)).toBeGreaterThan(60)
     expect(seconds(d)).toBeLessThan(90)
   })
   it('движется без рывков', () => {
     let worst = 0, where = ''
-    for (let i = 1; i < r.frames.length; i++)
-      for (let k = 0; k < LIMB_COUNT; k++) {
-        const a = r.frames[i - 1]!, b = r.frames[i]!
-        const flat = Math.sqrt((1 - a.z[k]! ** 2) * (1 - b.z[k]! ** 2))
-        const turn = (Math.acos(Math.min(1, flat * (a.x[k]! * b.x[k]! + a.y[k]! * b.y[k]!) + a.z[k]! * b.z[k]!)) * 180) / Math.PI
-        if (turn > worst) { worst = turn; where = `${LIMBS[k]}, доля ${((i / REF_RATE - REF_PAD) / d.beat).toFixed(1)}` }
-      }
+    const at = (beat: number) => { const j = solveJoints(poseAt(d, beat)); return BONES.map(([a, b]) => j[b].clone().sub(j[a]).normalize()) }
+    const step = 1 / 60 / d.beat
+    let last = at(-2)
+    for (let beat = -2 + step; beat < d.beats + 1; beat += step) {
+      const now = at(beat)
+      now.forEach((v, k) => {
+        const turn = (Math.acos(Math.min(1, v.dot(last[k]!))) * 180) / Math.PI
+        if (turn > worst) { worst = turn; where = `${BONES[k]}, доля ${beat.toFixed(1)}` }
+      })
+      last = now
+    }
     expect(worst, where).toBeLessThan(25)
   })
   it('судится честно: точный набирает почти всё, стоящий ничего, опоздание измеряется верно', () => {
