@@ -1,8 +1,9 @@
 // Ход игры: заставка, выбор танца, расстановка перед камерой, калибровка, танец, итог.
 import { CALIBRATION, STAND, poseAt, repeatAt, type Dance, type Level } from './dance/choreo'
 import type { PoseSpec } from './dance/rig'
-import { GENRES, LEVELS, SONGS, type Genre, type Song } from './dance/songs'
+import { GENRES, SONGS, type Genre, type Song } from './dance/songs'
 import { fillScreen, isApple, isHandheld, keepAwake, saved } from './device'
+import { LANGS, apart, chooseLang, currentLang, danceName, moveName, pieces, playerNumber, shownName, t, tenths, type Lang } from './i18n'
 import { SongPlayer } from './audio/player'
 import { COUNT_IN_BEATS, renderCalibration, renderFanfare, renderSong, type Track } from './audio/music'
 import { BotSource } from './pose/bots'
@@ -20,7 +21,7 @@ import { drawMirror, PLAYER_COLOR } from './view/mirror'
 import { angleAt } from './view/angle'
 import { Stage } from './view/stage'
 
-type Screen = 'title' | 'songs' | 'setup' | 'sync' | 'play' | 'results'
+type Screen = 'title' | 'langs' | 'songs' | 'setup' | 'sync' | 'play' | 'results'
 type Phase = 'idle' | 'choosing' | 'loading' | 'syncing' | 'placing' | 'calibrating' | 'pause' | 'dancing' | 'results'
 
 /** Если задержку измерить не удалось, берём обычную для веб-камеры. */
@@ -42,12 +43,7 @@ const MILESTONES = [3, 6, 10, 15]
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 
-const PROBLEMS: Record<CameraProblem, string> = {
-  denied: isApple ? 'Камера не открылась. В приложении Claude она недоступна: скопируйте ссылку на игру, вставьте её в Safari и войдите там в Claude. Если вы уже в Safari, разрешите этому сайту камеру. Страница после этого перезагрузится, и «Танцевать» нужно нажать ещё раз.' : 'Нет доступа к камере. Разрешите её для этой страницы в браузере и нажмите «Танцевать» ещё раз. Если вопрос о доступе не появляется, откройте игру в Chrome или Edge на компьютере.',
-  missing: 'Камера не найдена. Подключите веб-камеру и попробуйте ещё раз. Пока можно посмотреть демо.',
-  busy: 'Камеру занимает другая программа. Закройте её и попробуйте ещё раз.',
-  unsupported: 'Этот браузер не даёт странице камеру. Откройте игру в свежем Chrome, Edge, Firefox или Safari.',
-}
+const problemText = (p: CameraProblem) => t(p === 'denied' && isApple ? 'deniedApple' : p)
 
 interface Slot {
   reader: Reader
@@ -122,10 +118,12 @@ export class Game {
     $('soundEarly').onclick = () => this.setShift(this.shift + SHIFT_STEP)
     $('syncDone').onclick = () => { saved.set('shift', this.shift.toFixed(2)); this.delay = null; this.toPlacing() }
     $('armsOnly').onclick = () => { this.mode = 'upper'; this.afterPlacing() }
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.phase !== 'idle') this.toTitle() })
+    $('langOpen').onclick = () => { this.show('langs'); document.querySelector<HTMLElement>('#langList [aria-current=true]')?.focus() }
+    $('langBack').onclick = () => this.show('title')
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (this.phase !== 'idle') this.toTitle(); else this.show('title') } })
     document.addEventListener('visibilitychange', () => {
       // В скрытой вкладке браузер останавливает кадры, честного счёта не будет.
-      if (document.hidden && (this.phase === 'dancing' || this.phase === 'calibrating')) this.toPlacing('Танец прервался, потому что вкладка была скрыта.')
+      if (document.hidden && (this.phase === 'dancing' || this.phase === 'calibrating')) this.toPlacing(t('interrupted'))
     })
     $('cams').hidden = !isHandheld
     for (const [name, key] of [['players', 'players'], ['camera', 'camera']] as const) {
@@ -135,14 +133,27 @@ export class Game {
         el.onchange = () => { saved.set(key, el.value); this.showHelp() }
       })
     }
-    this.listGenres()
-    this.listSongs()
+    this.translate()
     this.records.onChange = () => { this.showBest(); if (this.phase === 'results') this.drawRecords() }
     this.stage.dress(this.pick.theme)
-    this.showNames()
     this.showHelp()
     this.watchCrash()
     requestAnimationFrame((t) => this.frame(t))
+  }
+
+  /** Надписи, которые не лежат в index.html. Язык меняют только на заставке, поэтому остальные экраны обновлять не нужно. */
+  private translate() {
+    $('langOpen').querySelector('span')!.textContent = LANGS[currentLang()]
+    $('langList').replaceChildren(...(Object.entries(LANGS) as [Lang, string][]).map(([id, name]) => {
+      const button = document.createElement('button')
+      Object.assign(button, { type: 'button', lang: id, textContent: name })
+      button.setAttribute('aria-current', String(id === currentLang()))
+      button.onclick = () => { chooseLang(id); this.problem(null); this.translate(); this.show('title'); $('langOpen').focus() }
+      return button
+    }))
+    this.listGenres()
+    this.listSongs()
+    this.showNames()
   }
 
   private showHelp() { $('tvHelp').hidden = !isHandheld || !$<HTMLInputElement>('camBack').checked }
@@ -152,7 +163,7 @@ export class Game {
     const level = saved.get('running')
     if (level !== null) {
       this.startLevel = Number(level) + 1
-      this.problem('В прошлый раз страница закрылась посреди игры. Похоже, устройству не хватило памяти, поэтому теперь распознавание будет легче.')
+      this.problem(t('crashed'))
     }
     const mark = () => saved.set('running', !document.hidden && this.source instanceof CameraSource ? String(this.source.levelIndex) : null)
     window.addEventListener('pagehide', () => saved.set('running', null))
@@ -170,11 +181,11 @@ export class Game {
   private listGenres() {
     // Танец мог остаться из другой категории, если список раньше не сохранился.
     if (!this.shown.includes(this.pick)) this.genre = this.pick.genre
-    $('genres').replaceChildren(...[...Object.entries(GENRES), ['all', 'Все'] as const].map(([id, name]) => {
+    $('genres').replaceChildren(...([...Object.keys(GENRES), 'all'] as (Genre | 'all')[]).map((id) => {
       const label = document.createElement('label'), input = document.createElement('input'), chip = document.createElement('span')
       Object.assign(input, { type: 'radio', name: 'genre', value: id, id: `genre-${id}`, checked: id === this.genre })
-      chip.textContent = name
-      input.onchange = () => this.filter(id as Genre | 'all')
+      chip.textContent = t(id)
+      input.onchange = () => this.filter(id)
       label.append(input, chip)
       return label
     }))
@@ -194,8 +205,8 @@ export class Game {
       card.style.setProperty('--back', song.theme.back)
       card.style.setProperty('--ink', song.theme.ink)
       const [name, meta, best] = ['b', 'small', 'em'].map((tag) => document.createElement(tag)) as [HTMLElement, HTMLElement, HTMLElement]
-      name.textContent = song.name
-      meta.textContent = song.style
+      name.textContent = danceName(song)
+      meta.textContent = apart(song.style)
       best.id = `best-${song.id}`
       card.append(name, meta, best)
       label.append(input, card)
@@ -212,15 +223,16 @@ export class Game {
   /** Автора трека нужно назвать по лицензии. */
   private showCredit() {
     const { track } = this.pick
-    $('credit').replaceChildren(...(track ? [
-      'Музыка: ', link(`«${track.title}»`, track.source), `, ${track.artist}, `, track.license === 'CC0' ? link('CC0', 'https://creativecommons.org/publicdomain/zero/1.0/')
-        : link(`CC BY ${track.license.replace('/fr', ' FR')}`, `https://creativecommons.org/licenses/by/${track.license}/`), '. Звучит отрезок со счётом в начале.',
-    ] : ['Музыка написана для этой игры.']))
+    $('credit').replaceChildren(...(track ? pieces('credit', {
+      title: link(apart(track.title), track.source), artist: new Text(apart(track.artist)),
+      license: track.license === 'CC0' ? link('CC0', 'https://creativecommons.org/publicdomain/zero/1.0/')
+        : link(`CC BY ${track.license.replace('/fr', ' FR')}`, `https://creativecommons.org/licenses/by/${track.license}/`),
+    }) : [t('ownMusic')]))
   }
   private showBest() {
     for (const song of this.shown) {
       const best = this.records.top(song.dances[this.level].id, 1)[0]
-      $(`best-${song.id}`).textContent = best ? `Рекорд ${best.points}, ${best.name}` : 'Рекорда пока нет'
+      $(`best-${song.id}`).textContent = best ? t('best', { points: best.points, name: shownName(best.name) }) : t('noBest')
     }
   }
   private choose(song: Song, level: Level) {
@@ -261,7 +273,7 @@ export class Game {
   }
 
   // ---------- имена ----------
-  private nameOf(i: number) { return saved.get(`name${i}`) || `Игрок ${i + 1}` }
+  private nameOf(i: number) { return saved.get(`name${i}`) || t('player', { n: i + 1 }) }
   private showNames() { for (const i of [0, 1]) $(`player${i}`).querySelector('h2')!.textContent = this.nameOf(i) }
 
   /** Для проверки: сколько сейчас на часах песни. */
@@ -327,7 +339,7 @@ export class Game {
     try {
       const cam = await CameraSource.open(this.players, facing, this.startLevel)
       if (this.run !== run) { cam.stop(); return }
-      cam.onLost = () => { this.toTitle(); this.problem('Камера отключилась. Закройте программы, которые могли её занять, и начните заново.') }
+      cam.onLost = () => { this.toTitle(); this.problem(t('cameraLost')) }
       this.attach(cam)
       cam.paused = true
       for (const id of ['wide', 'nextCamera', 'openSync']) $(id).hidden = true
@@ -347,8 +359,8 @@ export class Game {
   }
   private failed(e: unknown) {
     this.toTitle()
-    this.problem(e instanceof CameraError ? PROBLEMS[e.problem]
-      : 'Не получилось запустить игру. Обновите страницу и попробуйте ещё раз. ' + (e instanceof Error ? `Причина: ${e.message}` : ''))
+    this.problem(e instanceof CameraError ? problemText(e.problem)
+      : t('failed') + (e instanceof Error ? ` ${t('reason', { text: e.message })}` : ''))
   }
 
   private toSongs() {
@@ -356,7 +368,7 @@ export class Game {
     if (this.source instanceof CameraSource) this.source.paused = true
     else this.dropSource()
     this.go('choosing')
-    $('go').textContent = this.demo ? 'Смотреть' : 'Поехали'
+    $('go').textContent = t(this.demo ? 'watch' : 'go')
     this.showBest()
     this.show('songs')
     this.preview()
@@ -371,7 +383,7 @@ export class Game {
       if (this.demo) {
         this.dropSource()
         this.attach(new BotSource((t) => this.poseNow(t)))
-        $('go').textContent = 'Готовлю музыку'
+        $('go').textContent = t('preparing')
         await this.trackOf(this.pick)
         if (this.run !== run) return
         this.delay = 0
@@ -384,7 +396,7 @@ export class Game {
       this.show('setup')
       $('loading').hidden = false
       $('armsOnly').hidden = true
-      $('setupText').textContent = 'Загружаю распознавание движений. Пока отойдите от камеры примерно на 3 метра.'
+      $('setupText').textContent = t('loadingPose')
       this.ticks ??= renderCalibration()
       this.ticks.catch(() => { this.ticks = null })
       await Promise.all([this.camReady, this.trackOf(this.pick), this.ticks])
@@ -403,7 +415,7 @@ export class Game {
   }
 
   private showLens(cam: CameraSource) {
-    $('wide').textContent = cam.wide ? 'Обычный угол' : 'Широкий угол'
+    $('wide').textContent = t(cam.wide ? 'normal' : 'wide')
   }
   private async toggleWide() {
     const cam = this.source
@@ -416,7 +428,7 @@ export class Game {
     button.disabled = false
     if (this.source !== cam) return
     if (done) { if (this.tv) saved.set('wide', on ? '1' : null) }
-    else { button.hidden = true; $('setupText').dataset.note = 'Браузер не даёт игре сверхширокую камеру этого телефона.' }
+    else { button.hidden = true; $('setupText').dataset.note = t('noWide') }
     this.showLens(cam)
   }
 
@@ -457,13 +469,13 @@ export class Game {
   private setShift(v: number) {
     this.shift = Math.max(-SHIFT_LIMIT, Math.min(SHIFT_LIMIT, Math.round(v / SHIFT_STEP) * SHIFT_STEP))
     const ms = Math.round(this.shift * 1000)
-    $('shift').textContent = ms === 0 ? '0 мс' : `картинка ${ms > 0 ? 'раньше' : 'позже'} на ${Math.abs(ms)} мс`
+    $('shift').textContent = ms === 0 ? t('shiftZero') : t(ms > 0 ? 'shiftEarlier' : 'shiftLater', { ms: Math.abs(ms) })
   }
   private soundLost() {
     this.toTitle()
     this.song?.close()
     this.song = null
-    this.problem('Звук прервался. Так бывает, когда он переключается на телевизор или приходит звонок. Нажмите «Танцевать» ещё раз.')
+    this.problem(t('soundLost'))
   }
 
   private toPlacing(note = '') {
@@ -518,15 +530,15 @@ export class Game {
     if (c.ok) {
       this.delay = c.delay
       this.delayMeasured = true
-      this.call(`Задержка ${Math.round(c.delay * 1000)} мс.\nУчту её в счёте. Танцуем!`, true)
+      this.call(t('delayFound', { ms: Math.round(c.delay * 1000) }), true)
       later(2600, () => this.startDance())
     } else if (this.calibrationTries < 2) {
-      this.call('Не поймал ритм. Ещё раз: руки вверх на высокий звук, вниз на низкий.', true)
+      this.call(t('delayAgain'), true)
       later(3200, () => this.startCalibration())
     } else {
       this.delay ??= DEFAULT_DELAY
       this.delayMeasured = false
-      this.call('Задержку измерить не вышло, возьму обычную. Танцуем!', true)
+      this.call(t('delayFailed'), true)
       later(3000, () => this.startDance())
     }
   }
@@ -565,15 +577,15 @@ export class Game {
     box.style.setProperty('--winInk', theme[1]!)
     box.dataset.winner = win === null ? 'none' : String(win)
     this.showWinner()
-    $('danceName').textContent = `${this.pick.name}, ${LEVELS[this.level].toLowerCase()} уровень`
+    $('danceName').textContent = t('danceAndLevel', { dance: danceName(this.pick), level: t(this.level).toLocaleLowerCase(currentLang()) })
     $('table').replaceChildren(...this.summaries.map((s, i) => this.card(s, i)), ...(this.demo ? [] : [this.recordsCard()]))
     this.drawRecords()
     const notes: string[] = []
-    if (this.demo) notes.push('Это демо: игроков изображает программа. Первый точен, но опаздывает, второй попадает в такт, но небрежен.')
+    if (this.demo) notes.push(t('demoNote'))
     else {
-      notes.push(this.delayMeasured ? `Задержка ${Math.round(this.delay! * 1000)} мс учтена.` : 'Задержку измерить не удалось, поэтому очки за такт приблизительные.')
-      if (this.mode === 'upper') notes.push('Оценивались только руки.')
-      if (this.lowFps) notes.push(`Движения распознавались редко, оценка грубая. ${isHandheld ? 'Поможет больше света, а ещё игра в одиночку.' : 'Поможет больше света, закрытые лишние вкладки и включённое аппаратное ускорение браузера.'}`)
+      notes.push(this.delayMeasured ? t('delayUsed', { ms: Math.round(this.delay! * 1000) }) : t('delayUnknown'))
+      if (this.mode === 'upper') notes.push(t('armsScored'))
+      if (this.lowFps) notes.push(t('rough'), t(isHandheld ? 'roughPhone' : 'roughComputer'))
     }
     $('resultNote').textContent = notes.join(' ')
     $('gesture').hidden = this.demo
@@ -587,8 +599,8 @@ export class Game {
   private showWinner() {
     const [a, b] = this.summaries
     const win = a && b ? winner(a, b) : null
-    $('winner').textContent = !b ? `${a!.points} из ${ceiling(a!.moves)}`
-      : win === null ? 'Ничья' : saved.get(`name${win}`) ? `Побеждает ${this.nameOf(win)}` : `Победил игрок ${win + 1}`
+    $('winner').textContent = !b ? t('outOf', { points: a!.points, max: ceiling(a!.moves) })
+      : win === null ? t('tie') : saved.get(`name${win}`) ? t('wins', { name: this.nameOf(win) }) : t('playerWins', { n: win + 1 })
     // Первый результат на новом танце рекордом не считается: сравнивать не с чем.
     const mine = this.mine.flatMap((e) => (e ? [e.id] : []))
     const before = this.records.top(this.dance.id, Infinity).find((e) => !mine.includes(e.id))
@@ -598,14 +610,14 @@ export class Game {
   private card(s: Summary, i: number): HTMLElement {
     const el = document.createElement('div')
     el.className = `card p${i}`
-    const pct = (v: number) => `${Math.round(v)}%`
+    const pct = (v: number) => t('percent', { n: Math.round(v) })
     // Все значения ниже числа или наши собственные строки. Имя ставится отдельно, как текст.
-    el.innerHTML = `<h3><input class="name" maxlength="${NAME_LIMIT}" autocomplete="off" aria-label="Имя игрока ${i + 1}"><b>${s.points}</b></h3>
-      <div class="bar"><span>Точность</span><div><i style="width:${s.accuracy.toFixed(1)}%"></i></div><span>${pct(s.accuracy)}</span></div>
-      <div class="bar"><span>Такт</span><div><i style="width:${s.timing.toFixed(1)}%"></i></div><span>${pct(s.timing)}</span></div>
-      <p>${s.longest >= 3 ? `Лучшая серия ${s.longest}, добавка ${s.bonus}` : 'Серии пока нет: нужны три точных движения подряд'}</p>
-      <div class="moves" role="img" aria-label="Очки по движениям">${this.slots[i]!.scores.map((m) => `<i style="height:${m.total.toFixed(0)}%"></i>`).join('')}</div>
-      <p class="note">${lagText(s)} Лучше всего: ${this.dance.moves[s.best]!.name}.</p>`
+    el.innerHTML = `<h3><input class="name" maxlength="${NAME_LIMIT}" autocomplete="off" aria-label="${t('playerName', { n: i + 1 })}"><b>${s.points}</b></h3>
+      <div class="bar"><span>${t('accuracy')}</span><div><i style="width:${s.accuracy.toFixed(1)}%"></i></div><span>${pct(s.accuracy)}</span></div>
+      <div class="bar"><span>${t('timing')}</span><div><i style="width:${s.timing.toFixed(1)}%"></i></div><span>${pct(s.timing)}</span></div>
+      <p>${s.longest >= 3 ? t('bestStreak', { n: s.longest, bonus: s.bonus }) : t('noStreak')}</p>
+      <div class="moves" role="img" aria-label="${t('pointsByMove')}">${this.slots[i]!.scores.map((m) => `<i style="height:${m.total.toFixed(0)}%"></i>`).join('')}</div>
+      <p class="note">${lagText(s)} ${t('bestMove', { move: moveName(this.dance.moves[s.best]!.name) })}</p>`
     const input = el.querySelector('input')!
     input.value = this.nameOf(i)
     input.readOnly = this.demo
@@ -613,7 +625,7 @@ export class Game {
     input.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') input.blur() }
     input.onchange = () => {
       const name = input.value.trim().slice(0, NAME_LIMIT)
-      saved.set(`name${i}`, name && name !== `Игрок ${i + 1}` ? name : null)
+      saved.set(`name${i}`, name && playerNumber(name) !== i + 1 ? name : null)
       input.value = this.nameOf(i)
       const entry = this.mine[i]
       if (entry) this.records.rename(entry.id, this.nameOf(i))
@@ -628,7 +640,7 @@ export class Game {
   private recordsCard() {
     const el = document.createElement('div'), title = document.createElement('h3'), list = document.createElement('ol')
     el.className = 'card'
-    title.textContent = 'Рекорды'
+    title.textContent = t('records')
     list.id = 'recordList'
     el.append(title, list)
     return el
@@ -639,7 +651,7 @@ export class Game {
     const mine = new Set(this.mine.map((e) => e?.id))
     list.replaceChildren(...this.records.top(this.dance.id).map((e) => {
       const row = document.createElement('li'), name = document.createElement('span'), points = document.createElement('b')
-      name.textContent = e.upper ? `${e.name}, только руки` : e.name
+      name.textContent = e.upper ? t('armsMark', { name: shownName(e.name) }) : shownName(e.name)
       points.textContent = String(e.points)
       row.classList.toggle('now', mine.has(e.id))
       row.append(name, points)
@@ -726,13 +738,13 @@ export class Game {
     const { source } = this
     if (!source) return
     drawMirror($<HTMLCanvasElement>('mirror'), source, 0, 1, this.slots.map((_, i) => ({ body: this.bodyOf(i, now), color: PLAYER_COLOR[i]! })), true)
-    if (this.phase === 'loading') { this.slots.forEach((_, i) => { $(`spot${i}`).textContent = this.players === 1 ? 'Встаньте по центру' : i ? 'Игрок 2 стоит справа' : 'Игрок 1 стоит слева' }); return }
+    if (this.phase === 'loading') { this.slots.forEach((_, i) => { $(`spot${i}`).textContent = this.players === 1 ? t('standCenter') : t(i ? 'isRight' : 'isLeft', { n: i + 1 }) }); return }
     if (source instanceof CameraSource) void source.tune()
     const places = this.slots.map((s, i) => (this.bodyOf(i, now) ? s.place : 'missing'))
     places.forEach((p, i) => {
-      const who = this.players === 1 ? 'Игрок' : `Игрок ${i + 1}`
-      const text = p === 'missing' ? (this.players === 1 ? 'Встаньте по центру' : `${who}, встаньте ${i ? 'справа' : 'слева'}`)
-        : p === 'full' ? `${who} готов` : 'Отойдите дальше, чтобы было видно ноги'
+      const alone = this.players === 1, n = i + 1
+      const text = p === 'missing' ? (alone ? t('standCenter') : t(i ? 'goRight' : 'goLeft', { n }))
+        : p === 'full' ? (alone ? t('readyOne') : t('ready', { n })) : t('stepBack')
       const el = $(`spot${i}`)
       if (el.textContent !== text) el.textContent = text
     })
@@ -745,9 +757,9 @@ export class Game {
     const partly = places.every((p) => p !== 'missing')
     $('armsOnly').hidden = !(partly && !all && waiting > ARMS_ONLY_AFTER)
     const note = $('setupText').dataset.note
-    $('setupText').textContent = turned ? 'Поверните телефон горизонтально. Если экран не повернулся, выключите блокировку ориентации.' : all ? 'Отлично, стойте так.'
-      : waiting > ARMS_ONLY_AFTER && partly ? 'Не хватает места? Можно играть только руками.'
-      : `${note ? note + ' ' : ''}Встаньте так, чтобы камера видела вас целиком и вы могли развести руки.`
+    $('setupText').textContent = turned ? t('turnPhone') : all ? t('stay')
+      : waiting > ARMS_ONLY_AFTER && partly ? t('littleRoom')
+      : `${note ? note + ' ' : ''}${t('standWhole')}`
     const settled = !(source instanceof CameraSource) || source.settled || waiting > SETTLE_LIMIT
     if (all && settled && now - this.readySince > READY_HOLD) { this.mode = 'full'; this.afterPlacing() }
   }
@@ -755,7 +767,7 @@ export class Game {
   private drawPlay(now: number) {
     const { source } = this
     if (!source) return
-    const t = this.songTime(now)
+    const sung = this.songTime(now)
     const dance = this.phase === 'calibrating' || this.phase === 'pause' ? CALIBRATION : this.dance
     const beat = this.seenTime(now) / dance.beat
     this.cards.draw(this.phase === 'pause' ? -40 : beat, dance)
@@ -773,8 +785,8 @@ export class Game {
     })
     if (this.phase === 'calibrating') {
       const n = Math.ceil(-beat)
-      if (beat < 0) this.call(n > COUNT_IN_BEATS || n < 1 ? '' : 'Поднимайте руки на высокий звук, опускайте на низкий', true)
-      else this.call(beat >= CALIBRATION.beats ? 'Считаю' : beat % 4 < 2 ? 'Вверх' : 'Вниз', true)
+      if (beat < 0) this.call(n > COUNT_IN_BEATS || n < 1 ? '' : t('raiseArms'), true)
+      else this.call(t(beat >= CALIBRATION.beats ? 'counting' : beat % 4 < 2 ? 'up' : 'down'), true)
     }
     if (this.phase === 'dancing') {
       const n = Math.ceil(-beat)
@@ -782,7 +794,7 @@ export class Game {
       // Подпись меняется на долю раньше, чтобы успеть приготовиться.
       this.label(beat > -1 ? repeatAt(dance, beat + 1) : null)
       if (!this.demo && beat > 4 && source.fps < 14) this.lowFps = true
-      this.scoreReady(t)
+      this.scoreReady(sung)
       const done = this.slots.every((s) => s.scores.length === dance.moves.length)
       if (this.songOverAt && (done || now - this.songOverAt > TAIL_LIMIT)) this.finish()
     }
@@ -794,8 +806,8 @@ export class Game {
     if (key === this.labelled) return
     this.labelled = key
     const soon = !!r && r.nth === r.of && !!r.next, box = $('moveName')
-    box.querySelector('small')!.textContent = soon ? 'Дальше' : ''
-    box.querySelector('p')!.textContent = (soon ? r.next : r?.name) ?? ''
+    box.querySelector('small')!.textContent = soon ? t('next') : ''
+    box.querySelector('p')!.textContent = r ? moveName(soon ? r.next : r.name) : ''
     $('reps').replaceChildren(...Array.from({ length: r && r.of > 1 ? r.of : 0 }, (_, i) => {
       const dot = document.createElement('i')
       dot.className = i < r!.nth ? 'on' : ''
@@ -819,29 +831,30 @@ export class Game {
   /** Насколько разогрелись игроки: от серий сцена мигает ярче. */
   private heat = 0
   private setPoints(i: number) {
-    const el = $(`player${i}`), t = tally(this.slots[i]!.scores)
-    el.querySelector('.points')!.textContent = String(t.points)
+    const el = $(`player${i}`), sum = tally(this.slots[i]!.scores)
+    el.querySelector('.points')!.textContent = String(sum.points)
     const steps = this.slots.map((s) => [3, 6, 10].filter((n) => tally(s.scores).streak >= n).length)
     el.dataset.heat = String(steps[i])
-    el.querySelector('.streak')!.textContent = t.streak >= 3 ? `Серия ${t.streak}${t.last ? `, +${t.last}` : ''}` : ''
+    el.querySelector('.streak')!.textContent = sum.streak < 3 ? '' : sum.last ? t('streakPlus', { streak: t('streak', { n: sum.streak }), plus: `+${sum.last}` }) : t('streak', { n: sum.streak })
     this.heat = Math.max(...steps)
   }
 
   private verdict(i: number, r: MoveScore) {
     const el = $(`player${i}`).querySelector<HTMLElement>('.verdict')!
-    const t = tally(this.slots[i]!.scores)
-    const word = r.total >= 88 ? 'Идеально' : r.total >= 72 ? 'Отлично' : r.total >= 50 ? 'Хорошо' : r.total >= 25 ? 'Почти' : 'Мимо'
+    const run = tally(this.slots[i]!.scores)
+    const word = t(r.total >= 88 ? 'perfect' : r.total >= 72 ? 'great' : r.total >= 50 ? 'good' : r.total >= 25 ? 'almost' : 'miss')
     const small = document.createElement('small')
     const edge = this.reference.rules.perfect + 0.02
-    small.textContent = r.lag === null ? '' : r.lag > edge ? 'поздно' : r.lag < -edge ? 'рано' : 'в такт'
-    el.replaceChildren(word, small)
+    small.textContent = r.lag === null ? '' : t(r.lag > edge ? 'late' : r.lag < -edge ? 'early' : 'onBeat')
+    // Без пробела арабские слова срастаются.
+    el.replaceChildren(`${word} `, small)
     el.classList.add('on')
     el.classList.toggle('great', r.total >= 88)
     const side = this.players === 1 ? 0 : i ? 1 : -1
-    if (t.last && MILESTONES.includes(t.streak)) this.stage.cheer(side, 34, PLAYER_COLOR[i]!)
+    if (run.last && MILESTONES.includes(run.streak)) this.stage.cheer(side, 34, PLAYER_COLOR[i]!)
     else if (r.total >= 88) this.stage.cheer(side, 10, PLAYER_COLOR[i]!)
-    const run = this.run, count = this.slots[i]!.scores.length
-    setTimeout(() => { if (this.run !== run || this.slots[i]!.scores.length === count) el.classList.remove('on') }, 1300)
+    const round = this.run, count = this.slots[i]!.scores.length
+    setTimeout(() => { if (this.run !== round || this.slots[i]!.scores.length === count) el.classList.remove('on') }, 1300)
   }
 
   /** После танца к телефону можно не подходить: жесты запускают тот же танец или следующий. */
@@ -854,10 +867,10 @@ export class Game {
     if (held === null || held !== this.gesture) {
       this.gesture = held
       this.gestureSince = now
-      if (held === null) { el.textContent = 'Обе руки вверх на 2 секунды: этот же танец. Руки в стороны: следующий.'; return }
+      if (held === null) { el.textContent = t('gestures'); return }
     }
     const left = GESTURE_HOLD - (now - this.gestureSince)
-    el.textContent = `${held === 'again' ? 'Этот же танец' : 'Следующий танец'}: держите ${Math.max(0, left / 1000).toFixed(1)} с`
+    el.textContent = t(held === 'again' ? 'holdAgain' : 'holdNext', { s: tenths(Math.max(0, left / 1000)) })
     if (left > 0) return
     if (held === 'next') this.choose(this.shown[(this.shown.indexOf(this.pick) + 1) % this.shown.length]!, this.level)
     void this.toDance()
@@ -872,7 +885,7 @@ function link(text: string, href: string): HTMLAnchorElement {
 }
 
 function lagText(s: Summary): string {
-  if (s.lag === null) return 'Движения почти не совпали, поэтому такт не измерить.'
+  if (s.lag === null) return t('lagUnknown')
   const ms = Math.round(Math.abs(s.lag) * 1000)
-  return ms < 30 ? 'Движения приходятся точно в долю.' : `Обычно на ${ms} мс ${s.lag > 0 ? 'позже' : 'раньше'} танцора.`
+  return ms < 30 ? t('lagNone') : t(s.lag > 0 ? 'lagLater' : 'lagEarlier', { ms })
 }

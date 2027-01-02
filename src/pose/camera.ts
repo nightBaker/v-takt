@@ -1,4 +1,5 @@
 // Камера и распознавание: по одному рабочему потоку на игрока.
+import { t } from '../i18n'
 import type { FromWorker, ToWorker } from './protocol'
 import { hipX, unpack, type Body } from './landmarks'
 import type { PoseSource } from './source'
@@ -46,18 +47,18 @@ class Eye {
   async open(level: Level, sample: Blob | null): Promise<void> {
     const w: Port = level.place === 'worker' ? (new Worker(url('pose-worker.js')) as unknown as Port) : new PagePort()
     await new Promise<void>((ok, fail) => {
-      const timer = setTimeout(() => fail(new Error('распознавание не запустилось')), 60_000)
-      w.onerror = (e) => { clearTimeout(timer); fail(new Error(e.message || 'распознавание не загрузилось')) }
+      const timer = setTimeout(() => fail(new Error(t('poseNotStarted'))), 60_000)
+      w.onerror = (e) => { clearTimeout(timer); fail(new Error(e.message || t('poseNotLoaded'))) }
       w.onmessage = (e: { data: FromWorker }) => {
         clearTimeout(timer)
         if (e.data.type === 'ready') ok()
-        else fail(new Error(e.data.type === 'error' ? e.data.message : 'сбой'))
+        else fail(new Error(e.data.type === 'error' ? e.data.message : t('poseFailed')))
       }
       const init: ToWorker = { type: 'init', wasm: url('wasm'), model: url(`models/pose_landmarker_${level.model}.task`), delegate: level.delegate }
       w.postMessage(init)
     }).then(async () => {
       // На некоторых телефонах видеоускоритель считает неверно и молчит об этом.
-      if (sample && !passesSelfTest(await this.probe(w, sample))) throw new Error('распознавание ошибается на этом устройстве')
+      if (sample && !passesSelfTest(await this.probe(w, sample))) throw new Error(t('poseWrong'))
     }).catch((e) => { w.terminate(); throw e })
     this.close()
     this.worker = w
@@ -78,11 +79,11 @@ class Eye {
   private async probe(w: Port, sample: Blob): Promise<Float32Array | null> {
     const bitmap = await createImageBitmap(sample)
     return new Promise((ok, fail) => {
-      const timer = setTimeout(() => fail(new Error('распознавание не отвечает')), 20_000)
+      const timer = setTimeout(() => fail(new Error(t('poseSilent'))), 20_000)
       w.onmessage = (e: { data: FromWorker }) => {
         clearTimeout(timer)
         if (e.data.type === 'pose') ok(e.data.points)
-        else fail(new Error(e.data.type === 'error' ? e.data.message : 'сбой'))
+        else fail(new Error(e.data.type === 'error' ? e.data.message : t('poseFailed')))
       }
       const m: ToWorker = { type: 'frame', id: -1, ts: 1, bitmap }
       w.postMessage(m, [bitmap])
@@ -265,7 +266,7 @@ export class CameraSource implements PoseSource {
     let got = 0
     await Promise.all(files.map(async (f) => {
       const r = await fetch(url(f))
-      if (!r.ok) throw new Error(`не загрузился файл ${f}`)
+      if (!r.ok) throw new Error(t('fileFailed', { file: f }))
       const reader = r.body?.getReader()
       if (!reader) return
       for (;;) {
