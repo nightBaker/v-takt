@@ -14,7 +14,7 @@ export const en: Dict = {
   tvCable: 'An HDMI cable lags less than casting over Wi-Fi.',
   pickDance: 'Choose a dance', genreLabel: 'Music category', danceLabel: 'Dance', levelLabel: 'Difficulty',
   easy: 'Easy', medium: 'Medium', hard: 'Hard',
-  hiphop: 'Hip-hop', disco: 'Funk & disco', electro: 'House & electro', pop: 'Pop', latin: 'Latin', all: 'All',
+  hiphop: 'Hip-hop', jackson: 'Jackson style', disco: 'Funk & disco', electro: 'House & electro', pop: 'Pop', latin: 'Latin', all: 'All',
   go: 'Let’s go', watch: 'Watch', preparing: 'Preparing music', back: 'Back',
   twice: 'Each move is done twice in a row, then the next one starts. Three precise repeats in a row start a streak with bonus points.',
   credit: 'Music: “{title}”, {artist}, {license}. An excerpt is played with a count-in added at the start.',

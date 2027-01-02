@@ -14,7 +14,7 @@ export const tr: Dict = {
   tvCable: 'HDMI kablosu, Wi-Fi ile yansıtmaya göre daha az gecikir.',
   pickDance: 'Bir dans seç', genreLabel: 'Müzik türü', danceLabel: 'Dans', levelLabel: 'Zorluk',
   easy: 'Kolay', medium: 'Orta', hard: 'Zor',
-  hiphop: 'Hip-hop', disco: 'Funk ve disko', electro: 'House ve elektro', pop: 'Pop', latin: 'Latin', all: 'Tümü',
+  hiphop: 'Hip-hop', jackson: 'Jackson tarzı', disco: 'Funk ve disko', electro: 'House ve elektro', pop: 'Pop', latin: 'Latin', all: 'Tümü',
   go: 'Hadi başla', watch: 'İzle', preparing: 'Müzik hazırlanıyor', back: 'Geri',
   twice: 'Her hareket arka arkaya iki kez yapılır, sonra yenisi başlar. Arka arkaya üç isabetli tekrar, ek puanlı bir seri başlatır.',
   credit: 'Müzik: “{title}”, {artist}, {license}. Başına sayma eklenmiş bir bölüm çalar.',

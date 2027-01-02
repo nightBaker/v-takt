@@ -14,7 +14,7 @@ export const pt: Dict = {
   tvCable: 'Um cabo HDMI atrasa menos do que a transmissão por Wi-Fi.',
   pickDance: 'Escolha uma dança', genreLabel: 'Categoria de música', danceLabel: 'Dança', levelLabel: 'Dificuldade',
   easy: 'Fácil', medium: 'Médio', hard: 'Difícil',
-  hiphop: 'Hip-hop', disco: 'Funk e disco', electro: 'House e electro', pop: 'Pop', latin: 'Latino', all: 'Todos',
+  hiphop: 'Hip-hop', jackson: 'Estilo Jackson', disco: 'Funk e disco', electro: 'House e electro', pop: 'Pop', latin: 'Latino', all: 'Todos',
   go: 'Vamos lá', watch: 'Assistir', preparing: 'Preparando a música', back: 'Voltar',
   twice: 'Cada movimento é feito duas vezes seguidas e depois começa o próximo. Três repetições precisas seguidas iniciam uma sequência com pontos extras.',
   credit: 'Música: “{title}”, {artist}, {license}. Toca um trecho com uma contagem adicionada no início.',

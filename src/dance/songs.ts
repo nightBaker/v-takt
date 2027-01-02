@@ -1,5 +1,6 @@
 // Песни: темп, оформление сцены и программа танца на каждом уровне.
 import { again, build, halfTime, quick, type Dance, type Groove, type Level, type Program } from './choreo'
+import * as J from './jackson'
 import * as L from './lesson'
 
 /** Цвета сцены и костюмов. */
@@ -26,7 +27,7 @@ export interface Recording {
   license: '3.0' | '4.0' | '3.0/fr' | 'CC0'
 }
 /** Категории музыки в том порядке, в каком их видит игрок. */
-export const GENRES = { hiphop: 'Хип-хоп', disco: 'Фанк и диско', electro: 'Хаус и электро', pop: 'Поп', latin: 'Латино' }
+export const GENRES = { hiphop: 'Хип-хоп', jackson: 'Стиль Джексона', disco: 'Фанк и диско', electro: 'Хаус и электро', pop: 'Поп', latin: 'Латино' }
 export type Genre = keyof typeof GENRES
 
 export interface Song {
@@ -373,6 +374,73 @@ const FIESTA = make('latin', 'fiesta', 'Фиеста', {
   ['Финал', L.FINALE],
 ])
 
+// Три танца из движений Майкла Джексона. Песни не его: его записи в игру брать нельзя.
+const GLOVE = make('jackson', 'glove', 'Белая перчатка', {
+  file: 'glove.mp3', title: 'Living In Reverse', artist: 'Broke For Free', license: '3.0',
+  source: 'https://freemusicarchive.org/music/Broke_For_Free/Slam_Funk/Broke_For_Free_-_Slam_Funk_-_08_Living_In_Reverse/',
+}, 120, FUNKY, {
+  back: '#1f2b6e', arches: ['#f3f6ff', '#1f2b6e', '#5b7bea', '#161f54', '#f3f6ff', '#1f2b6e', '#ffe9a8'],
+  floor: '#111844', podium: ['#8a6a12', '#ffe9a8'], flash: '#f3f6ff', ink: '#ffe9a8',
+  lead: { skin: '#8f5434', top: '#14161f', pants: '#14161f', shoes: '#14161f', sole: '#f3f6ff', hair: '#0d0d12', glove: '#ffffff', shades: '#0d0d12' },
+  crew: { skin: '#b97a52', top: '#5b7bea', pants: '#0f1536', shoes: '#f3f6ff', sole: '#ffe9a8', hair: '#0d0d12', glove: '#ffe9a8', shades: '#ffe9a8' },
+}, [
+  ...again('Билли Джин', J.BILLIE_JEAN), ...again('Кик Джексона', J.MJ_KICK), ...again('Сайд-глайд', J.SIDE_GLIDE), ...again('Лунная походка', J.MOONWALK, SMOOTH),
+  ...again('На носках', J.TOE_STAND), ...again('Хил-тап', J.HEEL_TAP), ...again('Ту-степ', L.TWO_STEP), ...again('Салют', J.SALUTE),
+  ...again('Робот', J.ROBOT, STIFF), ...again('Кик в сторону', J.SIDE_KICK), ...again('Чарльстон', L.CHARLESTON), ...again('Фараон', J.PHARAOH),
+  ...again('Взмах', J.FLING), ...again('Волна', L.ARM_WAVE, SMOOTH), ...again('Иероглифы', J.GLYPHS), ...again('Бэд', J.BAD),
+  ['Шляпа', J.HAT],
+], [
+  ...again('Иероглифы', J.GLYPHS), ...again('Билли Джин', J.BILLIE_JEAN), ...again('Кик в сторону', J.SIDE_KICK), ...again('Салют', J.SALUTE), ...again('Фараон', J.PHARAOH),
+  ...quick('Рибок', L.REEBOK), ...again('Робот', J.ROBOT, STIFF), ...quick('Пати машин', L.PARTY_MACHINE), ...again('На носках', J.TOE_STAND), ...quick('Даги', L.DOUGIE),
+  ...quick('Робокоп', L.ROBOCOP, STIFF), ...again('Кик Джексона', J.MJ_KICK), ...quick('Воп', L.WOP), ...again('Лунная походка', J.MOONWALK, SMOOTH), ...again('Сайд-глайд', J.SIDE_GLIDE),
+  ...quick('Преп', L.PREP), ...again('Взмах', J.FLING), ...again('Хил-тап', J.HEEL_TAP), ...quick('Бобби Браун', L.BOBBY_BROWN), ...quick('Чарльстон', L.CHARLESTON),
+  ['Шляпа', J.HAT],
+])
+
+const SUIT = make('jackson', 'suit', 'Белый костюм', {
+  file: 'suit.mp3', title: 'Nothing Like Captain Crunch', artist: 'Broke For Free', license: '3.0',
+  source: 'https://freemusicarchive.org/music/Broke_For_Free/Slam_Funk/Broke_For_Free_-_Slam_Funk_-_01_Nothing_Like_Captain_Crunch/',
+}, 111, HARD, {
+  back: '#1d5c6b', arches: ['#fff8ea', '#1d5c6b', '#58a7b3', '#123f4b', '#fff8ea', '#1d5c6b', '#ff6b57'],
+  floor: '#0d323c', podium: ['#a8321f', '#ffc2b5'], flash: '#fff8ea', ink: '#fff8ea',
+  lead: { skin: '#9a5d3b', top: '#fff8ea', pants: '#f0e6d2', shoes: '#ffffff', sole: '#14252b', hair: '#120f10', glove: '#2f6fd6', shades: '#120f10' },
+  crew: { skin: '#7a4329', top: '#14252b', pants: '#0b181c', shoes: '#fff8ea', sole: '#ff6b57', hair: '#120f10', glove: '#ff6b57', shades: '#ff6b57' },
+}, [
+  ...again('Бэд', J.BAD), ...again('Взмах', J.FLING), ...again('Дрожь в коленях', J.KNEES), ...again('Салют', J.SALUTE),
+  ...again('Антигравитация', J.LEAN, SMOOTH), ...again('Бит ит', J.BEAT_IT), ...again('Кик в сторону', J.SIDE_KICK), ...again('Сайд-глайд', J.SIDE_GLIDE),
+  ...again('Марш', J.MARCH), ...again('Робокоп', L.ROBOCOP, STIFF), ...again('Триллер', J.THRILLER), ...again('Лунная походка', J.MOONWALK, SMOOTH),
+  ...again('На носках', J.TOE_STAND), ...again('Кик-бол-чейндж', L.KICK_BALL_CHANGE), ...again('Хил-тап', J.HEEL_TAP), ...again('Кик Джексона', J.MJ_KICK),
+  ['Шляпа', J.HAT],
+], [
+  ...again('Сайд-глайд', J.SIDE_GLIDE), ...again('Бит ит', J.BEAT_IT), ...again('Триллер', J.THRILLER), ...again('Лунная походка', J.MOONWALK, SMOOTH), ...quick('Робокоп', L.ROBOCOP, STIFF),
+  ...again('Кик Джексона', J.MJ_KICK), ...quick('Смурф', L.SMURF), ...again('Антигравитация', J.LEAN, SMOOTH), ...quick('Вип', L.WHIP), ...again('Марш', J.MARCH),
+  ...again('Дрожь в коленях', J.KNEES), ...again('Кик в сторону', J.SIDE_KICK), ...quick('Роджер Рэббит', L.ROGER_RABBIT), ...quick('Пати Дюк', L.PARTY_DUKE), ...again('Взмах', J.FLING),
+  ...again('Бэд', J.BAD), ...again('Салют', J.SALUTE), ...quick('Египетский твист', L.EGYPTIAN_TWIST), ...quick('Хампти', L.HUMPTY), ...quick('Рибок', L.REEBOK),
+  ['Шляпа', J.HAT],
+])
+
+const NIGHT = make('jackson', 'night', 'Ночь чудовищ', {
+  file: 'night.mp3', title: 'Divine', artist: 'Kellee Maize', license: '3.0',
+  source: 'https://freemusicarchive.org/music/Kellee_Maize/Integration/Divine/',
+}, 116, DEEP, {
+  back: '#3a1f4f', arches: ['#9be15d', '#3a1f4f', '#6d3f8c', '#26123a', '#9be15d', '#3a1f4f', '#f1ffe0'],
+  floor: '#1d0d2c', podium: ['#5b3a78', '#cdb2e8'], flash: '#9be15d', ink: '#9be15d',
+  lead: { skin: '#9a5d3b', top: '#d3182b', pants: '#b01222', shoes: '#f1ffe0', sole: '#14101a', hair: '#14101a', glove: '#14101a', shades: '#14101a' },
+  crew: { skin: '#8fb57a', top: '#6d6478', pants: '#2c2436', shoes: '#9be15d', sole: '#14101a', hair: '#241a2c', glove: '#9be15d', shades: '#14101a' },
+}, [
+  ...again('Зомби', J.ZOMBIE), ...again('Триллер', J.THRILLER), ...again('Дрожь в коленях', J.KNEES), ...again('Марш', J.MARCH),
+  ...again('Робот', J.ROBOT, STIFF), ...again('Хедбэнг', L.HEAD_BANG), ...again('Взмах', J.FLING), ...again('Бит ит', J.BEAT_IT),
+  ...again('Хил-тап', J.HEEL_TAP), ...again('Фараон', J.PHARAOH), ...again('Роджер Рэббит', L.ROGER_RABBIT), ...again('Иероглифы', J.GLYPHS),
+  ...again('Билли Джин', J.BILLIE_JEAN), ...again('Баттерфляй', L.BUTTERFLY), ...again('Сайд-глайд', J.SIDE_GLIDE), ...again('Лунная походка', J.MOONWALK, SMOOTH),
+  ['Шляпа', J.HAT],
+], [
+  ...again('Хил-тап', J.HEEL_TAP), ...again('Фараон', J.PHARAOH), ...again('Дрожь в коленях', J.KNEES), ...again('Марш', J.MARCH), ...again('Иероглифы', J.GLYPHS),
+  ...quick('Сьюзи Кью', L.SUSIE_Q), ...quick('Робокоп', L.ROBOCOP, STIFF), ...again('Взмах', J.FLING), ...again('Триллер', J.THRILLER), ...again('Лунная походка', J.MOONWALK, SMOOTH),
+  ...quick('Спанч Боб', L.SPONGE_BOB), ...again('Бэд', J.BAD), ...quick('Вип', L.WHIP), ...quick('Бобби Браун', L.BOBBY_BROWN), ...again('Зомби', J.ZOMBIE),
+  ...again('Бит ит', J.BEAT_IT), ...quick('Роджер Рэббит', L.ROGER_RABBIT), ...quick('Хэппи фит', L.HAPPY_FEET), ...again('Робот', J.ROBOT, STIFF), ...quick('Даги', L.DOUGIE),
+  ['Шляпа', J.HAT],
+])
+
 /** Танцы стоят по категориям: в этом же порядке их листает жест «следующий». */
-export const SONGS: readonly Song[] = [HOOD, JULY, SCHOOL, FUNK, DISCO, BALL, VOLT, FLOOR, OWL, RADIO, NEON, SPICE, CARNIVAL, FIESTA]
+export const SONGS: readonly Song[] = [HOOD, JULY, SCHOOL, GLOVE, SUIT, NIGHT, FUNK, DISCO, BALL, VOLT, FLOOR, OWL, RADIO, NEON, SPICE, CARNIVAL, FIESTA]
 export const seconds = (d: Dance) => d.beats * d.beat

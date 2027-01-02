@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Seq } from '../src/dance/choreo'
+import * as jackson from '../src/dance/jackson'
 import * as lesson from '../src/dance/lesson'
 import { BODY, solveJoints } from '../src/dance/rig'
 
-const MOVES = Object.entries(lesson) as [string, Seq][]
+const MOVES = Object.entries({ ...lesson, ...jackson }) as [string, Seq][]
 
 describe.each(MOVES)('ноги в движении %s', (_, seq) => {
   it('достают туда, куда поставлены, и хотя бы одна стоит на полу под телом', () => {

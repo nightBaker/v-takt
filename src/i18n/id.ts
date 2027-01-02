@@ -14,7 +14,7 @@ export const id: Dict = {
   tvCable: 'Kabel HDMI lebih sedikit terlambat daripada transmisi lewat Wi-Fi.',
   pickDance: 'Pilih tarian', genreLabel: 'Kategori musik', danceLabel: 'Tarian', levelLabel: 'Kesulitan',
   easy: 'Mudah', medium: 'Sedang', hard: 'Sulit',
-  hiphop: 'Hip-hop', disco: 'Funk & disko', electro: 'House & elektro', pop: 'Pop', latin: 'Latin', all: 'Semua',
+  hiphop: 'Hip-hop', jackson: 'Gaya Jackson', disco: 'Funk & disko', electro: 'House & elektro', pop: 'Pop', latin: 'Latin', all: 'Semua',
   go: 'Ayo mulai', watch: 'Tonton', preparing: 'Menyiapkan musik', back: 'Kembali',
   twice: 'Setiap gerakan dilakukan dua kali berturut-turut, lalu gerakan berikutnya dimulai. Tiga ulangan tepat berturut-turut memulai rentetan dengan poin tambahan.',
   credit: 'Musik: “{title}”, {artist}, {license}. Diputar cuplikan dengan hitungan tambahan di awal.',

@@ -14,7 +14,7 @@ export const zh: Dict = {
   tvCable: 'HDMI 线的延迟比 Wi-Fi 投屏更小。',
   pickDance: '选择舞蹈', genreLabel: '音乐类别', danceLabel: '舞蹈', levelLabel: '难度',
   easy: '简单', medium: '中等', hard: '困难',
-  hiphop: '嘻哈', disco: '放克与迪斯科', electro: '浩室与电子', pop: '流行', latin: '拉丁', all: '全部',
+  hiphop: '嘻哈', jackson: '杰克逊风格', disco: '放克与迪斯科', electro: '浩室与电子', pop: '流行', latin: '拉丁', all: '全部',
   go: '出发', watch: '观看', preparing: '正在准备音乐', back: '返回',
   twice: '每个动作连续做两遍，然后换下一个。连续三遍做准就开始连击，并获得额外加分。',
   credit: '音乐：《{title}》，{artist}，{license}。播放的是片段，开头加了预备拍。',

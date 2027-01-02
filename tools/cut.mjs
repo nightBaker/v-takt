@@ -20,6 +20,9 @@ const CUTS = {
   neon: { file: '23-rock-this-house.mp3', bpm: 125, from: 16.823 },
   spice: { file: '24-verano-sensual.mp3', bpm: 103, from: 37.307 },
   carnival: { file: '25-notanico-merengue.mp3', bpm: 120, from: 16.531 },
+  glove: { file: '09-living-in-reverse.mp3', bpm: 120, from: 66.004 },
+  suit: { file: '07-nothing-like-captain-crunch.mp3', bpm: 111, from: 33.918 },
+  night: { file: '16-divine.mp3', bpm: 116, from: 37.331 },
   fiesta: { file: '26-do-the-pump.mp3', bpm: 124, from: 65.874 },
 }
 const [dir, only] = process.argv.slice(2)

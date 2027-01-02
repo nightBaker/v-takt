@@ -14,7 +14,7 @@ export const ar: Dict = {
   tvCable: 'تأخير كابل HDMI أقل من البث عبر Wi-Fi.',
   pickDance: 'اختر رقصة', genreLabel: 'نوع الموسيقى', danceLabel: 'الرقصة', levelLabel: 'الصعوبة',
   easy: 'سهل', medium: 'متوسط', hard: 'صعب',
-  hiphop: 'هيب هوب', disco: 'فانك وديسكو', electro: 'هاوس وإلكترو', pop: 'بوب', latin: 'لاتيني', all: 'الكل',
+  hiphop: 'هيب هوب', jackson: 'أسلوب جاكسون', disco: 'فانك وديسكو', electro: 'هاوس وإلكترو', pop: 'بوب', latin: 'لاتيني', all: 'الكل',
   go: 'هيا بنا', watch: 'مشاهدة', preparing: 'جارٍ تجهيز الموسيقى', back: 'رجوع',
   twice: 'تتكرر كل حركة مرتين متتاليتين ثم تبدأ التالية. ثلاث مرات دقيقة متتالية تبدأ سلسلة بنقاط إضافية.',
   credit: 'الموسيقى: «{title}»، {artist}، {license}. يُشغَّل مقطع أُضيف عدٌّ في بدايته.',

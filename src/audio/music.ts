@@ -278,7 +278,7 @@ function hood(k: Score) {
 
 const PIECES: Record<string, (k: Score) => void> = { hood, disco, july, volt, funk }
 /** У новых танцев своей запасной пьесы нет, играет ближайшая по стилю. */
-const SPARE: Record<Genre, (k: Score) => void> = { hiphop: hood, disco, electro: volt, pop: disco, latin: july }
+const SPARE: Record<Genre, (k: Score) => void> = { hiphop: hood, jackson: funk, disco, electro: volt, pop: disco, latin: july }
 
 /** Записанный трек. Браузеры по-разному обрезают начало mp3, поэтому первая доля отсчитывается от первого щелчка в самой записи. */
 async function loadSong(song: Song, file: string): Promise<Track> {
