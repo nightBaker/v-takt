@@ -3,9 +3,11 @@
 // Раскадровка: танцор через каждые полдоли. window.film(['ROCK', 'RAP']) возвращает картинку, ряд на движение.
 import { Stage } from '/src/view/stage.ts'
 import { build, poseAt, STAND } from '/src/dance/choreo.ts'
-import * as M from '/src/dance/lesson.ts'
+import * as A from '/src/dance/lesson.ts'
+import * as J from '/src/dance/jackson.ts'
 import { GROOVES, SONGS } from '/src/dance/songs.ts'
 import { angleAt } from '/src/view/angle.ts'
+const M = { ...A, ...J }
 const src = document.getElementById('c'), s = new Stage(src), W = 150, H = 190
 s.showCrew(false); s.resize(W * 2, H * 2)
 window.film = (names, { step = 0.5, song = 'hood', groove = 'DEEP', bpm = 92, side } = {}) => {

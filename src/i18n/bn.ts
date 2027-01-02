@@ -14,7 +14,7 @@ export const bn: Dict = {
   tvCable: 'HDMI কেবলে Wi-Fi কাস্টের চেয়ে কম দেরি হয়।',
   pickDance: 'নাচ বেছে নিন', genreLabel: 'গানের ধরন', danceLabel: 'নাচ', levelLabel: 'কঠিনতা',
   easy: 'সহজ', medium: 'মাঝারি', hard: 'কঠিন',
-  hiphop: 'হিপ-হপ', disco: 'ফাঙ্ক ও ডিস্কো', electro: 'হাউস ও ইলেকট্রো', pop: 'পপ', latin: 'ল্যাটিন', all: 'সব',
+  hiphop: 'হিপ-হপ', jackson: 'জ্যাকসন স্টাইল', disco: 'ফাঙ্ক ও ডিস্কো', electro: 'হাউস ও ইলেকট্রো', pop: 'পপ', latin: 'ল্যাটিন', all: 'সব',
   go: 'শুরু করি', watch: 'দেখুন', preparing: 'গান তৈরি হচ্ছে', back: 'ফিরে যান',
   twice: 'প্রতিটি স্টেপ পরপর দুবার হয়, তারপর পরেরটি শুরু হয়। পরপর তিনবার নিখুঁত হলে বাড়তি পয়েন্টসহ একটি ধারা শুরু হয়।',
   credit: 'গান: “{title}”, {artist}, {license}। শুরুতে গণনা যোগ করা একটি অংশ বাজে।',

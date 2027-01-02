@@ -1,6 +1,6 @@
 # В такт
 
-Танцевальная игра для браузера: 14 танцев в пяти категориях музыки, три уровня сложности, один или два игрока перед одной камерой.
+Танцевальная игра для браузера: 17 танцев в шести категориях музыки, три уровня сложности, один или два игрока перед одной камерой.
 
 ## Запуск
 
@@ -29,6 +29,29 @@
 
 Шаги, махи и удары идут и вбок, и вперёд с назад. Когда движение уходит в глубину, камера на экране плавно отъезжает вбок на 30 градусов, силуэты в ленте поворачиваются вместе с ней (`src/view/angle.ts`). Телефон при этом стоит на месте.
 
+### Стиль Джексона
+
+Три танца («Белая перчатка», «Белый костюм», «Ночь чудовищ») собраны из 19 узнаваемых движений Майкла Джексона и нескольких общих с другими танцами. Это отдельные движения, а не хореография клипов, и музыка не его: его записи брать в игру нельзя.
+Каждое движение поставлено по кадрам уроков на YouTube:
+
+- Лунная походка: https://youtu.be/pDTvqS2GMVo, https://youtu.be/KRb0qaSvjtE
+- Кик Джексона, Хил-тап: https://youtu.be/KRb0qaSvjtE, https://youtu.be/G7SfazmaaLg
+- Билли Джин: https://youtu.be/FHmhZnVYPF0, https://youtu.be/wsDGJoJduxU
+- Сайд-глайд: https://youtu.be/0saU4etKIXI, https://youtu.be/uk-HSQVZNSU
+- На носках: https://youtu.be/Kw8_iu3kY1M, https://youtu.be/WmlD9siEiXA, https://youtu.be/R8ULLYIw0L4
+- Зомби, Триллер: https://youtu.be/-G1aQbA50PA
+- Бит ит, Взмах: https://youtu.be/CN5Egbdkmt4
+- Бэд: https://youtu.be/_e370Cmd76Q
+- Кик в сторону: https://youtu.be/12a2KZ8J52E
+- Марш, Салют: https://youtu.be/Eda9NKsw2gg
+- Робот: https://youtu.be/Yk0qXQPN-So
+- Фараон, Иероглифы: https://youtu.be/9c4WbIMZ8Tk
+- Дрожь в коленях: https://youtu.be/GB8FrUUudPI
+- Антигравитация: https://youtu.be/Cp3uyNEliMw, https://youtu.be/Tvj6-ysGbi0
+
+Руки в лунной походке, сайд-глайде и антигравитации ходят шире, чем в уроках: иначе камера не отличит их от стойки. Антигравитация наклоняет тело примерно на 30 градусов, в клипе танцоров держали крюки в полу.
+Вполоборота эти движения сняты камерой сбоку, чтобы скольжение и наклон были видны в профиль.
+
 ## Как считаются очки
 
 - Танцор и игрок сводятся к десяти направлениям частей тела в пространстве: вбок, вверх и к камере. Рост, расстояние до камеры и место в кадре не влияют.
@@ -42,7 +65,7 @@
 
 ## Категории музыки
 
-Над списком танцев стоят категории: хип-хоп, фанк и диско, хаус и электро, поп, латино. Игра запоминает выбранную, а жест «следующий» листает танцы внутри неё. Порядок и названия лежат в `GENRES` в `src/dance/songs.ts`.
+Над списком танцев стоят категории: хип-хоп, стиль Джексона, фанк и диско, хаус и электро, поп, латино. Игра запоминает выбранную, а жест «следующий» листает танцы внутри неё. Порядок и названия лежат в `GENRES` в `src/dance/songs.ts`.
 
 ## Языки
 
@@ -61,7 +84,7 @@
 
 ## Как добавить танец
 
-1. Движения лежат в `src/dance/lesson.ts`: это позы по долям такта. У позы есть манера прихода: `swing` мягко, `hit` резко с отдачей, `flow` без остановок, `hop` прыжком.
+1. Движения лежат в `src/dance/lesson.ts` и `src/dance/jackson.ts`: это позы по долям такта. У позы есть манера прихода: `swing` мягко, `hit` резко с отдачей, `flow` без остановок, `hop` прыжком.
    Слишком быстрые для темпа позы отбросит `build` в `choreo.ts`, а тест назовёт такие движения.
 2. В `src/dance/songs.ts` добавьте песню: категорию музыки (`GENRES`), темп, цвета, манеру качаться (`GROOVES`), программу для среднего и сложного уровня. `again` повторяет движение дважды, `quick` делает то же вдвое быстрее. Лёгкий уровень получается из среднего сам.
 3. Музыка бывает двух видов. Записанный трек: добавьте его в `CUTS` в `tools/cut.mjs` (темп и секунда, где стоит «раз» первого такта), запустите `node tools/cut.mjs папка-с-треками`, а в песне укажите файл, автора, источник и лицензию.
@@ -116,6 +139,9 @@ Three.js (MIT), MediaPipe Tasks Vision 0.10.21 и модели Pose Landmarker (
 - «Пряный вечер»: [Verano Sensual](https://incompetech.com/music/royalty-free/), Kevin MacLeod, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - «Карнавал»: [Notanico Merengue](https://incompetech.com/music/royalty-free/), Kevin MacLeod, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - «Фиеста»: [Do the Pump](https://freemusicarchive.org/music/MrJuan/12_O_Clock/04_-_MrJuan_-_Do_the_Pump_1854/), MrJuan, [CC BY 3.0 FR](https://creativecommons.org/licenses/by/3.0/fr/)
+- «Белая перчатка»: [Living In Reverse](https://freemusicarchive.org/music/Broke_For_Free/Slam_Funk/Broke_For_Free_-_Slam_Funk_-_08_Living_In_Reverse/), Broke For Free, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- «Белый костюм»: [Nothing Like Captain Crunch](https://freemusicarchive.org/music/Broke_For_Free/Slam_Funk/Broke_For_Free_-_Slam_Funk_-_01_Nothing_Like_Captain_Crunch/), Broke For Free, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+- «Ночь чудовищ»: [Divine](https://freemusicarchive.org/music/Kellee_Maize/Integration/Divine/), Kellee Maize, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 
 Танцы, персонажи и запасная музыка сделаны для этой игры.
 

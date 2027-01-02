@@ -14,7 +14,7 @@ export const ja: Dict = {
   tvCable: 'HDMIケーブルのほうが、Wi-Fiでのキャストより遅れが小さくなります。',
   pickDance: 'ダンスを選ぼう', genreLabel: '音楽のジャンル', danceLabel: 'ダンス', levelLabel: '難しさ',
   easy: 'やさしい', medium: 'ふつう', hard: 'むずかしい',
-  hiphop: 'ヒップホップ', disco: 'ファンク＆ディスコ', electro: 'ハウス＆エレクトロ', pop: 'ポップ', latin: 'ラテン', all: 'すべて',
+  hiphop: 'ヒップホップ', jackson: 'ジャクソン風', disco: 'ファンク＆ディスコ', electro: 'ハウス＆エレクトロ', pop: 'ポップ', latin: 'ラテン', all: 'すべて',
   go: 'スタート', watch: '見る', preparing: '音楽を準備中', back: '戻る',
   twice: '動きは2回ずつ続けて行い、それから次の動きに移ります。3回続けて正確に決めるとコンボが始まり、ボーナス点が入ります。',
   credit: '音楽：「{title}」、{artist}、{license}。冒頭にカウントを加えた抜粋です。',

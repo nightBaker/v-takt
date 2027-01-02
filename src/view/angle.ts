@@ -30,12 +30,14 @@ function plan(dance: Dance): number[] {
   if (out) return out
   out = []
   let sign = -1, name: string | undefined
+  const mean = (poses: readonly PoseSpec[]) => poses.reduce((n, p) => n + p.turn, 0) / poses.length
   for (const m of dance.moves) {
     if (m.name === name) { out.push(out.at(-1)!); continue }
     name = m.name
-    const share = depthShare(dance.keys.filter((k) => k.beat >= m.start && k.beat < m.start + m.beats).map((k) => k.pose))
+    const poses = dance.keys.filter((k) => k.beat >= m.start && k.beat < m.start + m.beats).map((k) => k.pose), share = depthShare(poses), turn = mean(poses)
     const side = SIDE * ease((share - 0.3) / 0.15)
-    if (side > 4 && !out.at(-1)) sign = -sign
+    // Танцор всё движение стоит вполоборота, как в лунной походке: камера уходит за его плечо, и видно почти чистый профиль.
+    if (side > 4 && !out.at(-1)) sign = Math.abs(turn) > 10 ? -Math.sign(turn) : -sign
     out.push(side > 4 ? sign * side : 0)
   }
   cache.set(dance, out)

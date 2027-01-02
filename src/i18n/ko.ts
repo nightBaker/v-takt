@@ -14,7 +14,7 @@ export const ko: Dict = {
   tvCable: 'HDMI 케이블은 Wi-Fi 전송보다 지연이 적습니다.',
   pickDance: '춤을 고르세요', genreLabel: '음악 장르', danceLabel: '춤', levelLabel: '난이도',
   easy: '쉬움', medium: '보통', hard: '어려움',
-  hiphop: '힙합', disco: '펑크와 디스코', electro: '하우스와 일렉트로', pop: '팝', latin: '라틴', all: '전체',
+  hiphop: '힙합', jackson: '잭슨 스타일', disco: '펑크와 디스코', electro: '하우스와 일렉트로', pop: '팝', latin: '라틴', all: '전체',
   go: '시작', watch: '보기', preparing: '음악 준비 중', back: '뒤로',
   twice: '각 동작을 두 번 연속으로 한 뒤 다음 동작이 시작됩니다. 세 번 연속 정확하면 콤보가 시작되고 추가 점수를 받습니다.',
   credit: '음악: ‘{title}’, {artist}, {license}. 앞에 카운트를 넣은 일부 구간이 재생됩니다.',
