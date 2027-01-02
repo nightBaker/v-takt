@@ -7,6 +7,7 @@ import { scoreMove, summarize, winner, type BodyMode, type MoveScore } from '../
 import { ceiling, tally } from '../src/score/streak'
 import type { LimbSeries } from '../src/score/series'
 import { passesSelfTest } from '../src/pose/selftest'
+import { POINT } from '../src/pose/protocol'
 import { gauss, play, rng, type Bot } from './players'
 
 const DANCE = SONGS[0]!.dances.medium
@@ -29,8 +30,8 @@ describe.each(ALL)('танец %s', (_, d) => {
     for (let i = 1; i < r.frames.length; i++)
       for (let k = 0; k < LIMB_COUNT; k++) {
         const a = r.frames[i - 1]!, b = r.frames[i]!
-        if (Math.min(a.c[k]!, b.c[k]!) < 0.5) continue
-        const turn = (Math.acos(Math.min(1, a.x[k]! * b.x[k]! + a.y[k]! * b.y[k]!)) * 180) / Math.PI
+        const flat = Math.sqrt((1 - a.z[k]! ** 2) * (1 - b.z[k]! ** 2))
+        const turn = (Math.acos(Math.min(1, flat * (a.x[k]! * b.x[k]! + a.y[k]! * b.y[k]!) + a.z[k]! * b.z[k]!)) * 180) / Math.PI
         if (turn > worst) { worst = turn; where = `${LIMBS[k]}, доля ${((i / REF_RATE - REF_PAD) / d.beat).toFixed(1)}` }
       }
     expect(worst, where).toBeLessThan(25)
@@ -142,7 +143,7 @@ describe('очки', () => {
   })
   it('уйти из кадра невыгодно', () => {
     expect(bot({ hide: [1, 2, 3, 4] }).accuracy).toBeLessThan(45)
-    expect(bot({ hide: [0, 1, 2, 3, 4, 5, 6, 7, 8] }).total).toBeLessThan(1)
+    expect(bot({ hide: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }).total).toBeLessThan(1)
   })
   it('частота камеры и пропуски кадров не меняют итог', () => {
     const base = bot({ delay: 0.12 }).total
@@ -175,15 +176,15 @@ describe('победитель', () => {
 })
 
 describe('самопроверка распознавания', () => {
-  const good = new Float32Array(99)
-  for (const [i, x, y] of [[0, 0.444, 0.272], [11, 0.531, 0.338], [12, 0.348, 0.347], [13, 0.645, 0.409], [14, 0.266, 0.28], [15, 0.565, 0.481], [16, 0.19, 0.194], [23, 0.523, 0.551], [24, 0.414, 0.558], [25, 0.601, 0.699], [26, 0.359, 0.699], [27, 0.626, 0.852], [28, 0.384, 0.854]] as const) good.set([x, y, 1], i * 3)
+  const good = new Float32Array(33 * POINT)
+  for (const [i, x, y] of [[0, 0.444, 0.272], [11, 0.531, 0.338], [12, 0.348, 0.347], [13, 0.645, 0.409], [14, 0.266, 0.28], [15, 0.565, 0.481], [16, 0.19, 0.194], [23, 0.523, 0.551], [24, 0.414, 0.558], [25, 0.601, 0.699], [26, 0.359, 0.699], [27, 0.626, 0.852], [28, 0.384, 0.854]] as const) good.set([x, y, 1], i * POINT)
   it('принимает верный ответ и отвергает перепутанный', () => {
     expect(passesSelfTest(good)).toBe(true)
     expect(passesSelfTest(null)).toBe(false)
-    expect(passesSelfTest(new Float32Array(99))).toBe(false)
+    expect(passesSelfTest(new Float32Array(33 * POINT))).toBe(false)
     const swapped = good.slice()
-    swapped.set(good.slice(45, 48), 48)
-    swapped.set(good.slice(48, 51), 45)
+    swapped.set(good.slice(15 * POINT, 16 * POINT), 16 * POINT)
+    swapped.set(good.slice(16 * POINT, 17 * POINT), 15 * POINT)
     expect(passesSelfTest(swapped)).toBe(false)
   })
 })

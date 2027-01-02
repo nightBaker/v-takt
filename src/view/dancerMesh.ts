@@ -331,18 +331,21 @@ export class Dancer {
     }
     for (const s of ['L', 'R'] as const) {
       const k = s === 'L' ? -1 : 1
-      const a = s === 'L' ? p.armL : p.armR
       const f = s === 'L' ? p.footL : p.footR
       const bind = dirVector([78, 0], k)
-      swing(`ua${s}`, j[`sh${s}`], dirVector(a.ua, k), bind)
-      swing(`fa${s}`, j[`el${s}`], dirVector(a.fa, k), bind)
-      swing(`ha${s}`, j[`wr${s}`], dirVector(a.fa, k), bind)
+      const sh = j[`sh${s}`], el = j[`el${s}`], wr = j[`wr${s}`]
+      const fore = wr.clone().sub(el).normalize()
+      swing(`ua${s}`, sh, el.clone().sub(sh).normalize(), bind)
+      swing(`fa${s}`, el, fore, bind)
+      swing(`ha${s}`, wr, fore, bind)
       const hi = j[`hi${s}`], kn = j[`kn${s}`], an = j[`an${s}`]
       swing(`th${s}`, hi, kn.clone().sub(hi).normalize(), J[`kn${s}`].clone().sub(J[`hi${s}`]).normalize())
       swing(`sh${s}`, kn, an.clone().sub(kn).normalize(), J[`an${s}`].clone().sub(J[`kn${s}`]).normalize())
-      // Носок опускается, когда нога в воздухе.
-      const droop = Math.min(0.7, Math.max(0, an.y - BODY.ankle) * 2.2)
-      const q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), (k * f.yaw * Math.PI) / 180)
+      // Носок в воздухе опускается и держится голени: при пинке вперёд он смотрит вверх, при захлёсте назад вниз.
+      const up = Math.max(0, an.y - BODY.ankle), yaw = ((k * f.yaw + p.turn) * Math.PI) / 180
+      const ahead = (an.x - kn.x) * Math.sin(yaw) + (an.z - kn.z) * Math.cos(yaw)
+      const droop = Math.max(-0.6, Math.min(1.5, Math.min(0.7, up * 2.2) - Math.min(1, up / 0.15) * Math.atan2(ahead, Math.max(0.05, kn.y - an.y))))
+      const q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw)
       q.multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), droop))
       set(`ft${s}`, an, q)
     }

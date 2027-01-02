@@ -1,5 +1,5 @@
 // Общее для всех танцев: ключевые позы, сборка программы и поза на любой доле.
-import { lerpPose, type ArmPose, type FootPose, type PoseSpec } from './rig'
+import { lerpPose, type ArmPose, type Dir, type FootPose, type PoseSpec } from './rig'
 
 export const BEATS_PER_BAR = 4
 
@@ -46,7 +46,7 @@ const DOWN = arm(13, 9, 2, 14)
 export const ON_HIP = arm(52, -48, -6, 12)
 
 export const STAND: PoseSpec = {
-  hipX: 0, drop: 0.02, hipRoll: 0, hipYaw: 0,
+  hipX: 0, hipZ: 0, turn: 0, drop: 0.02, hipRoll: 0, hipYaw: 0,
   spineRoll: 0, spinePitch: 2, spineYaw: 0, shrug: 0,
   headRoll: 0, headPitch: 0, headYaw: 0,
   armL: DOWN, armR: DOWN,
@@ -69,15 +69,18 @@ export const quick = (name: string, seq: Seq, groove?: Groove): Program => {
   const twice: Seq = [0, 2].flatMap((from) => seq.map(([b, p, how]) => [from + b / 2, p, how] as const))
   return Array.from({ length: REPEATS / 2 }, () => [`${name}, быстро`, twice, groove, 2] as const)
 }
-/** То же место в танце, но в стороне от середины: dx метров вправо. */
-export const shifted = (p: PoseSpec, dx: number): PoseSpec => ({
-  ...p, hipX: p.hipX + dx, footL: { ...p.footL, x: p.footL.x + dx }, footR: { ...p.footR, x: p.footR.x + dx },
-})
+/** То же место в танце, но в стороне от середины: dx метров вправо, dz ближе к зрителю. */
+export const shifted = (p: PoseSpec, dx: number, dz = 0): PoseSpec => {
+  const go = (f: FootPose): FootPose => ({ ...f, x: f.x + dx, z: f.z + dz })
+  return { ...p, hipX: p.hipX + dx, hipZ: p.hipZ + dz, footL: go(p.footL), footR: go(p.footR) }
+}
 
 /** Быстрее человек руку не перебросит, да и камера её смажет. Градусы в секунду. */
 const TOO_FAST = 480
+/** Путь кости в градусах. Чем сильнее рука смотрит на зрителя, тем меньше значит угол во фронтальной плоскости. */
+const sweep = (a: Dir, b: Dir) => Math.hypot((a[0] - b[0]) * Math.cos((Math.min(Math.abs(a[1]), Math.abs(b[1])) * Math.PI) / 180), a[1] - b[1])
 const swing = (a: PoseSpec, b: PoseSpec) =>
-  Math.max(...(['armL', 'armR'] as const).flatMap((s) => (['ua', 'fa'] as const).map((k) => Math.abs(a[s][k][0] - b[s][k][0]))))
+  Math.max(...(['armL', 'armR'] as const).flatMap((s) => (['ua', 'fa'] as const).map((k) => sweep(a[s][k], b[s][k]))))
 
 /** Позы на полудолях, к которым или от которых не успеть в этом темпе, пропускаются. */
 function reachable(keys: Key[], beat: number): Key[] {
@@ -147,12 +150,13 @@ export function build(id: string, level: Level, beat: number, program: Program, 
 
 /** Для лёгкого уровня: шаги уже, колени ниже. */
 const gentle = (p: PoseSpec): PoseSpec => {
-  const ease = (f: FootPose, home: number): FootPose => ({ x: home + (f.x - home) * 0.7, y: f.y * 0.7, z: f.z, yaw: f.yaw })
-  return { ...p, drop: p.drop * 0.75, footL: ease(p.footL, -0.13), footR: ease(p.footR, 0.13) }
+  const ease = (f: FootPose, home: number): FootPose => ({ x: home + (f.x - home) * 0.7, y: f.y * 0.7, z: f.z * 0.7, yaw: f.yaw })
+  return { ...p, hipZ: p.hipZ * 0.7, turn: p.turn * 0.8, drop: p.drop * 0.75, footL: ease(p.footL, -0.13), footR: ease(p.footR, 0.13) }
 }
 
 /** Насколько позы разные: самый большой поворот руки или шаг (10 см за 15 градусов). */
-const apart = (a: PoseSpec, b: PoseSpec) => Math.max(swing(a, b), 150 * Math.max(Math.abs(a.footL.x - b.footL.x), Math.abs(a.footR.x - b.footR.x)))
+const apart = (a: PoseSpec, b: PoseSpec) =>
+  Math.max(swing(a, b), 150 * Math.max(...(['footL', 'footR'] as const).map((k) => Math.hypot(a[k].x - b[k].x, a[k].z - b[k].z))))
 
 /** Лёгкий уровень: те же движения вдвое медленнее, поза держится две доли, прыжков нет. */
 export function halfTime(program: Program): Program {
