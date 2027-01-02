@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8">
+<script type="module">
+// Позы с видео настоящего танцора: тот же распознаватель, что следит за игроками. Запускает tools/real.mjs.
+import { unpack } from '/src/pose/landmarks.ts'
+let worker, id = 0
+const ask = (m, transfer = []) => new Promise((ok, no) => { worker.onmessage = (e) => e.data.type === 'error' ? no(new Error(e.data.message)) : ok(e.data); worker.postMessage(m, transfer) })
+window.boot = (model) => { worker = new Worker('/pose-worker.js'); return ask({ type: 'init', wasm: '/wasm', model, delegate: 'CPU' }) }
+window.read = async (jpg, ms) => {
+  const bitmap = await createImageBitmap(await (await fetch(jpg)).blob()), aspect = bitmap.width / bitmap.height
+  const { points } = await ask({ type: 'frame', id: id++, ts: ms + 1000, bitmap }, [bitmap])
+  return points && unpack(points, { x0: 0, x1: 1 }, aspect).map((q) => [q.x, q.y, q.v, ...q.solid].map((v) => +v.toFixed(4)))
+}
+window.ready = true
+</script>
