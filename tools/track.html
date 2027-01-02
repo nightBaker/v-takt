@@ -6,7 +6,7 @@ import { Dancer } from '/src/view/dancerMesh.ts'
 import { CALIBRATION, STAND, poseAt } from '/src/dance/choreo.ts'
 import { SONGS } from '/src/dance/songs.ts'
 import { mirrorPose } from '/src/dance/rig.ts'
-import { bodyToLimbs } from '/src/pose/landmarks.ts'
+import { Reader, unpack } from '/src/pose/landmarks.ts'
 import { zoneOf, ownsBody } from '/src/pose/zones.ts'
 import { referenceOf, poseToLimbs, LIMBS } from '/src/score/limbs.ts'
 import { LimbSeries } from '/src/score/series.ts'
@@ -44,32 +44,36 @@ async function frame(poses, ts) {
     const bmp = await createImageBitmap(cv, sx, 0, sw, 720, { resizeHeight: 480, resizeWidth: Math.round(sw * 480 / 720) })
     const res = await detect(i, bmp, ts)
     if (!res.points) return { ms: res.ms, body: null }
-    const body = []
-    for (let k = 0; k < 33; k++) body.push({ x: (1 - (z.x0 + res.points[k * 3] * (z.x1 - z.x0))) * A, y: res.points[k * 3 + 1], v: res.points[k * 3 + 2] })
+    const body = unpack(res.points, z, A)
     const u = (body[23].x + body[24].x) / 2 / A
     return { ms: res.ms, body: ownsBody(i, 2, u) ? body : null }
   }))
 }
 const err = (a, b, k) => Math.acos(Math.max(-1, Math.min(1, a.x[k] * b.x[k] + a.y[k] * b.y[k]))) * 180 / Math.PI
+const readers = [new Reader(), new Reader()]
+// Игрок, который не двигается вперёд и назад: руки и ноги ходят только вбок и вверх.
+const flatten = (p) => { const arm = (q) => ({ ua: [q.ua[0], 4], fa: [q.fa[0], 10] }), foot = (f) => ({ ...f, z: 0, y: Math.min(f.y, 0.3) }); return { ...p, hipZ: 0, turn: 0, spinePitch: 4, armL: arm(p.armL), armR: arm(p.armR), footL: foot(p.footL), footR: foot(p.footR) } }
 // bots: функции (доля) -> поза; delays в секундах
 window.runDance = async ({ which = 'dance', delays = [0, 0], fps = 30, from = 0, to = 64, kinds = ['good', 'good'] }) => {
   const dance = which === 'dance' ? DANCE : CALIBRATION, BEAT = dance.beat
-  const series = [new LimbSeries(), new LimbSeries()], errs = LIMBS.map(() => []), ms = []; let lost = [0, 0], n = 0
-  const mk = { good: (b) => poseAt(dance, b), idle: () => STAND, none: () => null, mirror: (b) => mirrorPose(poseAt(dance, b)) }
+  const series = [new LimbSeries(), new LimbSeries()], errs = LIMBS.map(() => []), deep = LIMBS.map(() => []), ms = []; let lost = [0, 0], n = 0
+  const mk = { good: (b) => poseAt(dance, b), idle: () => STAND, none: () => null, mirror: (b) => mirrorPose(poseAt(dance, b)), flat: (b) => flatten(poseAt(dance, b)) }
   clock += 2000
+  const rec = (window.rec = [])
   for (let t = from * BEAT - 0.9; t < to * BEAT + 1; t += 1 / fps, n++) {
     const poses = delays.map((dl, i) => mk[kinds[i]]((t - dl) / BEAT))
     const out = await frame(poses, clock + (t - from * BEAT + 1) * 1000)
     out.forEach((o, i) => {
       ms.push(o.ms)
       if (!o.body) { lost[i]++; return }
-      const f = bodyToLimbs(o.body); series[i].push(t, f)
-      if (poses[i]) { const g = poseToLimbs(poses[i]); LIMBS.forEach((_, k) => { if (f.c[k] && g.c[k] > 0.6) errs[k].push(err(f, g, k)) }) }
+      rec.push([i, +t.toFixed(4), o.body.map((q) => [q.x, q.y, q.v, ...q.solid].map((v) => +v.toFixed(4)))])
+      const f = readers[i].limbs(o.body); series[i].push(t, f)
+      if (poses[i]) { const g = poseToLimbs(poses[i]); LIMBS.forEach((_, k) => { if (!f.c[k]) return; if (Math.abs(g.z[k]) < 0.8) errs[k].push(err(f, g, k)); deep[k].push(Math.abs(f.z[k] - g.z[k])) }) }
     })
   }
   clock += (to - from) * BEAT * 1000 + 3000
   const med = (v, q = 0.5) => { const s = [...v].sort((a, b) => a - b); return s.length ? +s[Math.floor(q * (s.length - 1))].toFixed(1) : null }
-  const res = { frames: n, lost, ms: med(ms), errMedian: Object.fromEntries(LIMBS.map((l, k) => [l, [med(errs[k]), med(errs[k], 0.9)]])) }
+  const res = { frames: n, lost, ms: med(ms), errMedian: Object.fromEntries(LIMBS.map((l, k) => [l, [med(errs[k]), med(errs[k], 0.9)]])), depthErr: Object.fromEntries(LIMBS.map((l, k) => [l, [med(deep[k].map((x) => x * 100)), med(deep[k].map((x) => x * 100), 0.9)]])) }
   if (which === 'dance') {
     const moves = DANCE.moves.filter((m) => m.start >= from && m.start + m.beats <= to)
     const delay = window.useDelay ?? 0
@@ -92,7 +96,7 @@ window.selfTest = async () => {
   const c = document.createElement('canvas'); c.width = 360; c.height = 480; c.getContext('2d').drawImage(cv, 370, 0, 540, 720, 0, 0, 360, 480)
   const jpg = c.toDataURL('image/jpeg', 0.85); const img = new Image(); img.src = jpg; await img.decode()
   const res = await detect(0, await createImageBitmap(img), (clock += 5000))
-  return { jpg, points: [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].map((i) => [i, +res.points[i * 3].toFixed(3), +res.points[i * 3 + 1].toFixed(3)]) }
+  return { jpg, points: [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].map((i) => [i, +res.points[i * 6].toFixed(3), +res.points[i * 6 + 1].toFixed(3)]) }
 }
 window.ready = true
 </script>

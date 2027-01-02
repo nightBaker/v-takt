@@ -7,7 +7,7 @@ import { SongPlayer } from './audio/player'
 import { COUNT_IN_BEATS, renderCalibration, renderFanfare, renderSong, type Track } from './audio/music'
 import { BotSource } from './pose/bots'
 import { CameraError, CameraSource, type CameraProblem, type Facing } from './pose/camera'
-import { armsWide, bodyToLimbs, handsUp, placement, type Body, type Placement } from './pose/landmarks'
+import { armsWide, handsUp, placement, Reader, type Body, type Placement } from './pose/landmarks'
 import type { PoseSource } from './pose/source'
 import { NAME_LIMIT, Records, type Entry } from './records'
 import { calibrate } from './score/calibrate'
@@ -17,6 +17,7 @@ import { LimbSeries } from './score/series'
 import { ceiling, tally } from './score/streak'
 import { Cards } from './view/cards'
 import { drawMirror, PLAYER_COLOR } from './view/mirror'
+import { angleAt } from './view/angle'
 import { Stage } from './view/stage'
 
 type Screen = 'title' | 'songs' | 'setup' | 'sync' | 'play' | 'results'
@@ -49,6 +50,7 @@ const PROBLEMS: Record<CameraProblem, string> = {
 }
 
 interface Slot {
+  reader: Reader
   series: LimbSeries
   body: Body | null
   limbs: LimbFrame | null
@@ -306,7 +308,7 @@ export class Game {
     this.demo = demo
     this.players = demo ? 2 : Number(document.querySelector<HTMLInputElement>('input[name=players]:checked')?.value ?? 2)
     this.slots = Array.from({ length: this.players }, () => ({
-      series: new LimbSeries(), body: null, limbs: null, seenAt: 0, place: 'missing' as Placement, scores: [], live: 0,
+      reader: new Reader(), series: new LimbSeries(), body: null, limbs: null, seenAt: 0, place: 'missing' as Placement, scores: [], live: 0,
     }))
     this.mode = 'full'
     this.delay = null
@@ -424,7 +426,7 @@ export class Game {
       const s = this.slots[i]
       if (!s) return
       s.body = body
-      s.limbs = body ? bodyToLimbs(body) : null
+      s.limbs = body ? s.reader.limbs(body) : null
       if (body) s.seenAt = perfMs
       s.place = placement(body, source.aspect)
       if (s.limbs && (this.phase === 'dancing' || this.phase === 'calibrating')) s.series.push(this.song!.songTime(perfMs), s.limbs)
@@ -689,7 +691,8 @@ export class Game {
       const size = `${box.clientWidth}x${box.clientHeight}`
       if (size !== this.size && box.clientWidth && box.clientHeight) { this.size = size; this.stage.resize(box.clientWidth, box.clientHeight) }
       const d = this.danceNow(now)
-      this.stage.draw(this.poseNow(now), d.beat, d.beat >= 0 && (d.kind === 'dance' || this.previewing) ? 1 + 0.15 * this.heat : 0.35)
+      const side = d.kind === 'dance' || d.kind === 'loop' ? angleAt(this.dance, d.beat) : 0
+      this.stage.draw(this.poseNow(now), d.beat, d.beat >= 0 && (d.kind === 'dance' || this.previewing) ? 1 + 0.15 * this.heat : 0.35, side)
     }
     if (screen === 'play') this.drawPlay(now)
     if (this.phase === 'loading' || this.phase === 'placing') this.drawSetup(now)

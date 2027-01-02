@@ -1,6 +1,6 @@
 // Само распознавание одного игрока. Работает и в отдельном потоке, и прямо на странице.
 import { PoseLandmarker } from '@mediapipe/tasks-vision'
-import type { FromWorker, ToWorker } from './protocol'
+import { POINT, type FromWorker, type ToWorker } from './protocol'
 
 type Send = (m: FromWorker, transfer?: Transferable[]) => void
 
@@ -32,10 +32,11 @@ export class Engine {
       try {
         // Модель требует строго растущее время.
         this.lastTs = Math.max(this.lastTs + 1, m.ts)
-        const lm = this.marker?.detectForVideo(m.bitmap, this.lastTs).landmarks[0]
-        if (lm) {
-          points = new Float32Array(lm.length * 3)
-          lm.forEach((p, i) => points!.set([p.x, p.y, p.visibility ?? 1], i * 3))
+        const found = this.marker?.detectForVideo(m.bitmap, this.lastTs)
+        const lm = found?.landmarks[0], solid = found?.worldLandmarks[0]
+        if (lm && solid) {
+          points = new Float32Array(lm.length * POINT)
+          lm.forEach((p, i) => points!.set([p.x, p.y, p.visibility ?? 1, solid[i]!.x, solid[i]!.y, -solid[i]!.z], i * POINT))
         }
       } catch (err) {
         this.send({ type: 'error', message: text(err) })

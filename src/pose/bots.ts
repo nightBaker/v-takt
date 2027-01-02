@@ -9,8 +9,8 @@ const HABITS: Habit[] = [{ late: 0.17, sloppy: 5, scale: 0.43 }, { late: 0.02, s
 
 export function jointsToBody(p: PoseSpec, cx: number, scale: number): Body {
   const j = solveJoints(p)
-  const body: Body = Array.from({ length: 33 }, () => ({ x: 0, y: 0, v: 0 }))
-  const put = (id: number, v: { x: number; y: number }) => { body[id] = { x: cx + v.x * scale, y: 0.93 - v.y * scale, v: 1 } }
+  const body: Body = Array.from({ length: 33 }, () => ({ x: 0, y: 0, v: 0, solid: [0, 0, 0] }))
+  const put = (id: number, v: { x: number; y: number; z: number }) => { body[id] = { x: cx + v.x * scale, y: 0.93 - v.y * scale, v: 1, solid: [v.x, -v.y, v.z] } }
   put(P.nose, j.head)
   put(P.shL, j.shL); put(P.elL, j.elL); put(P.wrL, j.wrL)
   put(P.shR, j.shR); put(P.elR, j.elR); put(P.wrR, j.wrR)

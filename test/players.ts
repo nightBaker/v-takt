@@ -1,7 +1,7 @@
 // Синтетические игроки: танцуют по эталону с заданной задержкой, шумом и другим телом.
 import { poseAt, type Dance } from '../src/dance/choreo'
 import { mirrorPose, type PoseSpec } from '../src/dance/rig'
-import { newFrame, poseToLimbs, type LimbFrame } from '../src/score/limbs'
+import { LIMB_COUNT, newFrame, poseToLimbs, setLimb, type LimbFrame } from '../src/score/limbs'
 import { LimbSeries } from '../src/score/series'
 
 export function rng(seed: number) {
@@ -35,7 +35,7 @@ export interface Bot {
 export function play(dance: Dance, bot: Bot = {}): LimbSeries {
   const { delay = 0, noise = 3, sloppy = 0, fps = 30, drop = 0, mirrored, hide = [], wobble = 0, seed = 1 } = bot
   const r = rng(seed)
-  const bias = Array.from({ length: 9 }, () => gauss(r) * sloppy)
+  const bias = Array.from({ length: LIMB_COUNT }, () => gauss(r) * sloppy)
   const wob = Array.from({ length: dance.beats + 8 }, () => gauss(r) * wobble)
   const s = new LimbSeries()
   for (let t = -1.5; t < dance.beats * dance.beat + 1.5 + delay; t += 1 / fps) {
@@ -53,11 +53,11 @@ export function play(dance: Dance, bot: Bot = {}): LimbSeries {
 
 function jitter(f: LimbFrame, r: () => number, noise: number, bias: number[], hide: number[]): LimbFrame {
   const o = newFrame()
-  for (let k = 0; k < 9; k++) {
+  for (let k = 0; k < LIMB_COUNT; k++) {
     const a = Math.atan2(f.y[k]!, f.x[k]!) + ((gauss(r) * noise + bias[k]!) * Math.PI) / 180
-    o.x[k] = Math.cos(a)
-    o.y[k] = Math.sin(a)
-    o.c[k] = hide.includes(k) ? 0 : 1
+    // Глубину камера видит втрое хуже, чем направление на экране.
+    const tilt = Math.asin(Math.max(-1, Math.min(1, f.z[k]!))) + (gauss(r) * 3 * noise * Math.PI) / 180
+    setLimb(o, k, Math.cos(a), Math.sin(a), Math.sin(tilt), hide.includes(k) ? 0 : 1)
   }
   return o
 }

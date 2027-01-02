@@ -15,6 +15,10 @@ export interface FootPose { x: number; y: number; z: number; yaw: number }
 
 export interface PoseSpec {
   hipX: number
+  /** Всё тело ближе к зрителю (плюс) или дальше, метры. Ступни при этом стоят там, где сказано в footL и footR. */
+  hipZ: number
+  /** Разворот всего тела вокруг таза в градусах: плюс вправо по экрану. Руки и ступни заданы относительно повёрнутого тела, голова остаётся к зрителю. */
+  turn: number
   /** На сколько метров опущен таз. */
   drop: number
   hipRoll: number
@@ -85,12 +89,22 @@ function solveKnee(hip: Vector3, ankle: Vector3, side: 1 | -1, out: number): { k
   return { knee: hip.clone().addScaledVector(n, along).addScaledVector(pole, h), ankle: end }
 }
 
+const UP = new Vector3(0, 1, 0)
+/** Повернуть готовое тело вокруг вертикали через таз. */
+function spin(j: Joints, axis: Vector3, q: Quaternion) {
+  for (const v of Object.values(j) as (Vector3 | Quaternion)[]) {
+    if (v instanceof Quaternion) v.premultiply(q)
+    else v.sub(axis).applyQuaternion(q).add(axis)
+  }
+}
+
 export function solveJoints(p: PoseSpec): Joints {
   const B = BODY
   const qPelvis = new Quaternion().setFromEuler(new Euler(0, p.hipYaw * D, -p.hipRoll * D, 'YXZ'))
   const qChest = new Quaternion().setFromEuler(new Euler(p.spinePitch * D, p.spineYaw * D, -p.spineRoll * D, 'YXZ'))
-  const qHead = new Quaternion().setFromEuler(new Euler(p.headPitch * D, p.headYaw * D, -p.headRoll * D, 'YXZ'))
-  const pelvis = new Vector3(p.hipX, B.hipHeight - p.drop, 0)
+  // Голова поворачивается за телом лишь немного: танцор смотрит на зрителя.
+  const qHead = new Quaternion().setFromEuler(new Euler(p.headPitch * D, (p.headYaw - p.turn * 0.75) * D, -p.headRoll * D, 'YXZ'))
+  const pelvis = new Vector3(p.hipX, B.hipHeight - p.drop, p.hipZ)
   const at = (o: Vector3, q: Quaternion, x: number, y: number, z = 0) => new Vector3(x, y, z).applyQuaternion(q).add(o)
 
   const chest = at(pelvis, qChest, 0, B.spine * 0.55)
@@ -112,7 +126,7 @@ export function solveJoints(p: PoseSpec): Joints {
   }
   const aL = arm(-1, p.armL), aR = arm(1, p.armR)
   const lL = leg(-1, p.footL), lR = leg(1, p.footR)
-  return {
+  const j: Joints = {
     pelvis, chest, neck, head,
     shL: aL.sh, elL: aL.el, wrL: aL.wr, haL: aL.ha,
     shR: aR.sh, elR: aR.el, wrR: aR.wr, haR: aR.ha,
@@ -120,23 +134,28 @@ export function solveJoints(p: PoseSpec): Joints {
     hiR: lR.hi, knR: lR.kn, anR: lR.an,
     qPelvis, qChest, qHead,
   }
+  if (p.turn) spin(j, pelvis.clone(), new Quaternion().setFromAxisAngle(UP, p.turn * D))
+  return j
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const lerpDir = (a: Dir, b: Dir, t: number): Dir => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]
 const lerpArm = (a: ArmPose, b: ArmPose, tUpper: number, tFore: number): ArmPose => ({ ua: lerpDir(a.ua, b.ua, tUpper), fa: lerpDir(a.fa, b.fa, tFore) })
 
-/** Ступня переставляется по дуге, если перемещение заметное. */
+/** Ступня переставляется по дуге над полом. Если она уже в воздухе, как при махе сзади вперёд, то проходит внизу, как маятник. */
 function lerpFoot(a: FootPose, b: FootPose, t: number): FootPose {
-  const dist = Math.hypot(b.x - a.x, b.z - a.z)
-  const lift = dist > 0.03 ? Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * Math.min(0.14, dist * 0.36) : 0
-  return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) + lift, z: lerp(a.z, b.z, t), yaw: lerp(a.yaw, b.yaw, t) }
+  const dist = Math.hypot(b.x - a.x, b.z - a.z), air = Math.min(a.y, b.y)
+  const flying = Math.min(1, Math.max(0, air / 0.2)) * Math.min(1, dist / 0.5)
+  const arc = (dist > 0.03 ? Math.min(0.14, dist * 0.36) : 0) * (1 - flying) - 0.75 * air * flying
+  return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) + Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * arc, z: lerp(a.z, b.z, t), yaw: lerp(a.yaw, b.yaw, t) }
 }
 
 /** Плечо и предплечье могут идти по своему времени: так рука движется хлёстко, а не как палка. */
 export function lerpPose(a: PoseSpec, b: PoseSpec, t: number, tUpper = t, tFore = t): PoseSpec {
   return {
     hipX: lerp(a.hipX, b.hipX, t),
+    hipZ: lerp(a.hipZ, b.hipZ, t),
+    turn: lerp(a.turn, b.turn, t),
     drop: lerp(a.drop, b.drop, t),
     hipRoll: lerp(a.hipRoll, b.hipRoll, t),
     hipYaw: lerp(a.hipYaw, b.hipYaw, t),
@@ -158,7 +177,7 @@ export function mirrorPose(p: PoseSpec): PoseSpec {
   const foot = (f: FootPose): FootPose => ({ ...f, x: -f.x })
   return {
     ...p,
-    hipX: -p.hipX, hipRoll: -p.hipRoll, hipYaw: -p.hipYaw,
+    hipX: -p.hipX, turn: -p.turn, hipRoll: -p.hipRoll, hipYaw: -p.hipYaw,
     spineRoll: -p.spineRoll, spineYaw: -p.spineYaw,
     headRoll: -p.headRoll, headYaw: -p.headYaw,
     armL: p.armR, armR: p.armL,

@@ -2,6 +2,7 @@
 <script type="module">
 // Танец покадрово: сцена, название движения и счётчик повторов. Картинки забирает tools/video.mjs.
 import { Stage } from '/src/view/stage.ts'
+import { angleAt } from '/src/view/angle.ts'
 import { poseAt, repeatAt } from '/src/dance/choreo.ts'
 import { SONGS, LEVELS } from '/src/dance/songs.ts'
 const src = document.getElementById('c'), out = document.getElementById('o'), g = out.getContext('2d')
@@ -14,7 +15,7 @@ window.setup = async (id, level, w, h) => {
   return { beats: dance.beats, beat: dance.beat, name: song.name, level: LEVELS[level] }
 }
 window.frame = (beat) => {
-  stage.draw(poseAt(dance, beat), beat, beat >= 0 && beat < dance.beats ? 1 : 0.35)
+  stage.draw(poseAt(dance, beat), beat, beat >= 0 && beat < dance.beats ? 1 : 0.35, angleAt(dance, beat))
   g.drawImage(src, 0, 0, W, H)
   const r = beat >= 0 ? repeatAt(dance, beat) : null
   const u = H / 540, plate = (x, y, w, h) => { g.fillStyle = '#2b0d12'; g.beginPath(); g.roundRect(x, y, w, h, 12 * u); g.fill() }

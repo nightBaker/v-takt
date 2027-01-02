@@ -1,44 +1,54 @@
 // Лента будущих движений: силуэты едут к отметке и приходят на неё ровно в свою долю.
 import type { Dance } from '../dance/choreo'
-import { solveJoints, type PoseSpec } from '../dance/rig'
+import { solveJoints, type Joints, type PoseSpec } from '../dance/rig'
+import { sideOf } from './angle'
 
 const INK = [43, 13, 18], PAPER = [255, 240, 220]
 /** Смешанный цвет вместо прозрачности: иначе на стыках линий видны наложения. */
 const ink = (a: number) => `rgb(${INK.map((v, i) => Math.round(PAPER[i]! + (v - PAPER[i]!) * a)).join()})`
-const cache = new Map<PoseSpec, Path2D>()
+const cache = new WeakMap<PoseSpec, { side: number; shape: Shape }>()
 
-/** Силуэт в метрах: x вправо, y вниз, ноль у пола. */
-function silhouette(p: PoseSpec): Path2D {
-  let path = cache.get(p)
-  if (path) return path
-  const j = solveJoints(p)
-  path = new Path2D()
-  const line = (...pts: { x: number; y: number }[]) => pts.forEach((q, i) => (i ? path!.lineTo(q.x, -q.y) : path!.moveTo(q.x, -q.y)))
-  line(j.haL, j.elL, j.shL, j.shR, j.elR, j.haR)
-  line(j.anL, j.knL, j.hiL, j.hiR, j.knR, j.anR)
-  cache.set(p, path)
-  return path
+type Flat = { x: number; y: number }
+interface Shape { at: Record<'shL' | 'elL' | 'haL' | 'shR' | 'elR' | 'haR' | 'hiL' | 'hiR' | 'knL' | 'knR' | 'anL' | 'anR' | 'head', Flat>; path: Path2D }
+
+/** Насколько шаг к зрителю опускает ступню на картинке: так видно глубину и без перспективы. */
+const SLOPE = 0.2
+
+/** Силуэт в метрах: x вправо, y вниз, ноль у пола. side: с какой стороны смотрит камера, градусы. */
+function shapeOf(p: PoseSpec, side: number): Shape {
+  const old = cache.get(p)
+  if (old && old.side === side) return old.shape
+  const j: Joints = solveJoints(p), c = Math.cos((side * Math.PI) / 180), s = Math.sin((side * Math.PI) / 180)
+  const flat = (v: { x: number; y: number; z: number }): Flat => ({ x: v.x * c - v.z * s, y: -v.y + (v.x * s + v.z * c) * SLOPE })
+  const at = Object.fromEntries((['shL', 'elL', 'haL', 'shR', 'elR', 'haR', 'hiL', 'hiR', 'knL', 'knR', 'anL', 'anR', 'head'] as const).map((k) => [k, flat(j[k])])) as Shape['at']
+  const path = new Path2D()
+  const line = (...pts: Flat[]) => pts.forEach((q, i) => (i ? path.lineTo(q.x, q.y) : path.moveTo(q.x, q.y)))
+  line(at.haL, at.elL, at.shL, at.shR, at.elR, at.haR)
+  line(at.anL, at.knL, at.hiL, at.hiR, at.knR, at.anR)
+  const shape = { at, path }
+  cache.set(p, { side, shape })
+  return shape
 }
 
-export function drawFigure(g: CanvasRenderingContext2D, p: PoseSpec, cx: number, floor: number, scale: number, color: string) {
-  const j = solveJoints(p)
+export function drawFigure(g: CanvasRenderingContext2D, p: PoseSpec, cx: number, floor: number, scale: number, color: string, side = 0) {
+  const { at: j, path } = shapeOf(p, side)
   g.save()
   g.translate(cx, floor)
   g.scale(scale, scale)
   g.lineCap = g.lineJoin = 'round'
   g.lineWidth = 0.135
   g.strokeStyle = g.fillStyle = color
-  g.stroke(silhouette(p))
+  g.stroke(path)
   g.beginPath()
-  for (const q of [j.shL, j.shR, j.hiR, j.hiL]) g.lineTo(q.x, -q.y)
+  for (const q of [j.shL, j.shR, j.hiR, j.hiL]) g.lineTo(q.x, q.y)
   g.closePath()
   g.fill()
   g.stroke()
   // Рука перед грудью обводится светлым, иначе она сливается с телом.
-  for (const [el, ha, near, far] of [[j.elL, j.haL, j.shL, j.shR], [j.elR, j.haR, j.shR, j.shL]] as const) {
-    const across = (ha.x - near.x) / (far.x - near.x)
-    if (across < 0.1 || across > 1.15 || ha.y > near.y + 0.05 || ha.y < j.hiL.y) continue
-    const seg = () => { g.beginPath(); g.moveTo(el.x, -el.y); g.lineTo(ha.x, -ha.y); g.stroke() }
+  const left = Math.min(j.shL.x, j.shR.x), right = Math.max(j.shL.x, j.shR.x), wide = right - left || 1
+  for (const [el, ha, near] of [[j.elL, j.haL, j.shL], [j.elR, j.haR, j.shR]] as const) {
+    if (ha.x < left + 0.1 * wide || ha.x > right - 0.1 * wide || ha.y < near.y - 0.05 || ha.y > j.hiL.y) continue
+    const seg = () => { g.beginPath(); g.moveTo(el.x, el.y); g.lineTo(ha.x, ha.y); g.stroke() }
     g.strokeStyle = '#fff0dc'
     g.lineWidth = 0.17
     seg()
@@ -47,7 +57,7 @@ export function drawFigure(g: CanvasRenderingContext2D, p: PoseSpec, cx: number,
     seg()
   }
   g.beginPath()
-  g.arc(j.head.x, -j.head.y - 0.03, 0.125, 0, 7)
+  g.arc(j.head.x, j.head.y - 0.03, 0.125, 0, 7)
   g.fill()
   g.restore()
 }
@@ -87,7 +97,7 @@ export class Cards {
       if (d < -0.45) continue
       const strength = Math.max(0.15, Math.min(1, 1.1 - (0.85 * d * step) / w))
       const on = Math.abs(d) < 0.22
-      drawFigure(g, k.pose, x, h * 0.93, scale * (on ? 1.06 : k.beat % 1 ? 0.8 : 1), on || d < 0 ? '#c9321c' : ink(strength))
+      drawFigure(g, k.pose, x, h * 0.93, scale * (on ? 1.06 : k.beat % 1 ? 0.8 : 1), on || d < 0 ? '#c9321c' : ink(strength), sideOf(dance, k.beat))
     }
   }
 }

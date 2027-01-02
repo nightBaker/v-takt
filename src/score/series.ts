@@ -1,5 +1,5 @@
 // Запись движений одного игрока во времени песни.
-import { LIMB_COUNT, newFrame, type LimbFrame } from './limbs'
+import { LIMB_COUNT, newFrame, setLimb, type LimbFrame } from './limbs'
 
 interface Sample { t: number; f: LimbFrame }
 
@@ -45,8 +45,10 @@ export class LimbSeries {
       total += w
       for (let k = 0; k < LIMB_COUNT; k++) {
         const c = s.f.c[k]! * w
-        out.x[k]! += s.f.x[k]! * c
-        out.y[k]! += s.f.y[k]! * c
+        const z = s.f.z[k]!, flat = Math.sqrt(Math.max(0, 1 - z * z)) * c
+        out.x[k]! += s.f.x[k]! * flat
+        out.y[k]! += s.f.y[k]! * flat
+        out.z[k]! += z * c
         wsum[k]! += c
       }
     }
@@ -59,12 +61,8 @@ export class LimbSeries {
       use(samples[n]!, Math.exp(-0.5 * d * d))
     }
     for (let k = 0; k < LIMB_COUNT; k++) {
-      const len = Math.hypot(out.x[k]!, out.y[k]!)
-      if (wsum[k]! > 0 && len > 1e-6) {
-        out.x[k]! /= len
-        out.y[k]! /= len
-        out.c[k] = wsum[k]! / total
-      } else out.c[k] = 0
+      const len = Math.hypot(out.x[k]!, out.y[k]!, out.z[k]!)
+      setLimb(out, k, out.x[k]!, out.y[k]!, out.z[k]! / (len || 1), wsum[k]! > 0 && len > 1e-6 ? wsum[k]! / total : 0)
     }
     return out
   }

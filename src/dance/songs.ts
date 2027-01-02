@@ -102,10 +102,10 @@ const DISCO = make('disco', 'disco', 'Полночное диско', {
   ...again('Роджер Рэббит', L.ROGER_RABBIT), ...again('Индиан степ', L.INDIAN_STEP), ...again('Стив Мартин', L.STEVE_MARTIN), ...again('Хампти', L.HUMPTY),
   ['Финал', L.FINALE],
 ], [
-  ...again('Гитара', L.GUITAR), ...again('Кик', L.KICK), ...again('Роджер Рэббит', L.ROGER_RABBIT), ...quick('Смурф', L.SMURF), ...quick('Египетский твист', L.EGYPTIAN_TWIST),
-  ...again('Вип', L.WHIP), ...again('Волна', L.ARM_WAVE, SMOOTH), ...again('Баттерфляй', L.BUTTERFLY), ...quick('Кэббидж патч', L.CABBAGE_PATCH), ...quick('Скейт', L.SKATE, SMOOTH),
-  ...again('Шемрок', L.SHAMROCK), ...again('Индиан степ', L.INDIAN_STEP), ...again('Крисс-кросс', L.KRISS_KROSS), ...quick('Ту-степ', L.TWO_STEP), ...quick('Флосс', L.FLOSS),
-  ...again('Стив Мартин', L.STEVE_MARTIN), ...again('Хампти', L.HUMPTY), ...again('Даги', L.DOUGIE), ...quick('Преп', L.PREP), ...quick('Воп', L.WOP),
+  ...again('Крисс-кросс', L.KRISS_KROSS), ...again('Даги', L.DOUGIE), ...again('Кик', L.KICK), ...quick('Смурф', L.SMURF), ...quick('Флосс', L.FLOSS),
+  ...again('Хампти', L.HUMPTY), ...again('Волна', L.ARM_WAVE, SMOOTH), ...again('Гитара', L.GUITAR), ...quick('Ту-степ', L.TWO_STEP), ...quick('Скейт', L.SKATE, SMOOTH),
+  ...again('Роджер Рэббит', L.ROGER_RABBIT), ...again('Воп', L.WOP), ...again('Баттерфляй', L.BUTTERFLY), ...quick('Кэббидж патч', L.CABBAGE_PATCH), ...quick('Преп', L.PREP),
+  ...again('Индиан степ', L.INDIAN_STEP), ...again('Шемрок', L.SHAMROCK), ...again('Вип', L.WHIP), ...quick('Египетский твист', L.EGYPTIAN_TWIST), ...quick('Стив Мартин', L.STEVE_MARTIN),
   ['Финал', L.FINALE],
 ])
 
@@ -146,10 +146,10 @@ const VOLT = make('electro', 'volt', 'Двести двадцать', {
   ...again('Кик', L.KICK), ...again('Бобби Браун', L.BOBBY_BROWN), ...again('ATL-стомп', L.ATL_STOMP), ...again('Крисс-кросс', L.KRISS_KROSS),
   ['Финал', L.FINALE],
 ], [
-  ...again('Ву-чанг', L.WU_CHUNG), ...again('ATL-стомп', L.ATL_STOMP), ...again('Баскетбол', L.BASKETBALL), ...quick('Вип', L.WHIP), ...quick('Флосс', L.FLOSS),
-  ...again('Бобби Браун', L.BOBBY_BROWN), ...again('Роджер Рэббит', L.ROGER_RABBIT), ...again('Стив Мартин', L.STEVE_MARTIN), ...quick('Робокоп', L.ROBOCOP, STIFF), ...quick('Кик', L.KICK),
-  ...again('Крисс-кросс', L.KRISS_KROSS), ...again('Альф', L.ALF), ...again('Индиан степ', L.INDIAN_STEP), ...quick('Уок ит аут', L.WALK_IT_OUT), ...quick('Пати машин', L.PARTY_MACHINE),
-  ...again('Спанч Боб', L.SPONGE_BOB), ...again('Рибок', L.REEBOK), ...again('Даги', L.DOUGIE), ...quick('Волна', L.ARM_WAVE, SMOOTH), ...quick('Раннинг мэн', L.RUNNING_MAN),
+  ...again('Рибок', L.REEBOK), ...again('Бобби Браун', L.BOBBY_BROWN), ...again('Альф', L.ALF), ...quick('Уок ит аут', L.WALK_IT_OUT), ...quick('Флосс', L.FLOSS),
+  ...again('Крисс-кросс', L.KRISS_KROSS), ...again('Стив Мартин', L.STEVE_MARTIN), ...again('Индиан степ', L.INDIAN_STEP), ...quick('Робокоп', L.ROBOCOP, STIFF), ...quick('Раннинг мэн', L.RUNNING_MAN),
+  ...again('Роджер Рэббит', L.ROGER_RABBIT), ...again('Ву-чанг', L.WU_CHUNG), ...again('Спанч Боб', L.SPONGE_BOB), ...quick('Волна', L.ARM_WAVE, SMOOTH), ...quick('Вип', L.WHIP),
+  ...again('ATL-стомп', L.ATL_STOMP), ...again('Даги', L.DOUGIE), ...again('Баскетбол', L.BASKETBALL), ...quick('Кик', L.KICK), ...quick('Пати машин', L.PARTY_MACHINE),
   ['Финал', L.FINALE],
 ])
 
@@ -168,10 +168,10 @@ const FUNK = make('disco', 'funk', 'Пятничный фанк', {
   ...again('Спанч Боб', L.SPONGE_BOB), ...again('Хампти', L.HUMPTY), ...again('Рибок', L.REEBOK), ...again('ATL-стомп', L.ATL_STOMP),
   ['Бибой', L.BBOY],
 ], [
-  ...again('Спанч Боб', L.SPONGE_BOB), ...again('Баскетбол', L.BASKETBALL), ...again('Рибок', L.REEBOK), ...quick('Шемрок', L.SHAMROCK), ...quick('Гитара', L.GUITAR),
-  ...again('ATL-стомп', L.ATL_STOMP), ...again('Кик-бол-чейндж', L.KICK_BALL_CHANGE), ...again('Преп', L.PREP), ...quick('Пати машин', L.PARTY_MACHINE), ...quick('Барт Симпсон', L.BART_SIMPSON),
-  ...again('Кэббидж патч', L.CABBAGE_PATCH), ...again('Воп', L.WOP), ...again('Крисс-кросс', L.KRISS_KROSS), ...quick('Хэппи фит', L.HAPPY_FEET), ...quick('Бобби Браун', L.BOBBY_BROWN),
-  ...again('Баттерфляй', L.BUTTERFLY), ...again('Даги', L.DOUGIE), ...again('Хампти', L.HUMPTY), ...quick('Смурф', L.SMURF), ...quick('Пати Дюк', L.PARTY_DUKE),
+  ...again('Даги', L.DOUGIE), ...again('Баттерфляй', L.BUTTERFLY), ...again('Воп', L.WOP), ...quick('Барт Симпсон', L.BART_SIMPSON), ...quick('Шемрок', L.SHAMROCK),
+  ...again('Преп', L.PREP), ...again('Баскетбол', L.BASKETBALL), ...again('Кик-бол-чейндж', L.KICK_BALL_CHANGE), ...quick('Смурф', L.SMURF), ...quick('Пати машин', L.PARTY_MACHINE),
+  ...again('Кэббидж патч', L.CABBAGE_PATCH), ...again('Спанч Боб', L.SPONGE_BOB), ...again('Хампти', L.HUMPTY), ...quick('Гитара', L.GUITAR), ...quick('Пати Дюк', L.PARTY_DUKE),
+  ...again('Крисс-кросс', L.KRISS_KROSS), ...again('ATL-стомп', L.ATL_STOMP), ...again('Рибок', L.REEBOK), ...quick('Хэппи фит', L.HAPPY_FEET), ...quick('Бобби Браун', L.BOBBY_BROWN),
   ['Бибой', L.BBOY],
 ])
 
@@ -190,10 +190,10 @@ const SCHOOL = make('hiphop', 'school', 'Старая школа', {
   ...again('Ту-степ', L.TWO_STEP), ...again('Сьюзи Кью', L.SUSIE_Q), ...again('Стив Мартин', L.STEVE_MARTIN), ...again('Пати машин', L.PARTY_MACHINE),
   ['Бибой', L.BBOY],
 ], [
-  ...again('Кэббидж патч', L.CABBAGE_PATCH), ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Преп', L.PREP), ...quick('Пати Дюк', L.PARTY_DUKE), ...quick('Роджер Рэббит', L.ROGER_RABBIT),
-  ...again('Смурф', L.SMURF), ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Воп', L.WOP), ...quick('Рибок', L.REEBOK), ...quick('Ту-степ', L.TWO_STEP),
-  ...again('Хампти', L.HUMPTY), ...again('Пати машин', L.PARTY_MACHINE), ...again('Крисс-кросс', L.KRISS_KROSS), ...quick('Чарльстон', L.CHARLESTON), ...quick('Раннинг мэн', L.RUNNING_MAN),
-  ...again('Стив Мартин', L.STEVE_MARTIN), ...again('Сьюзи Кью', L.SUSIE_Q), ...again('Бруклин рок', L.BROOKLYN_ROCK), ...quick('Кик', L.KICK), ...quick('Альф', L.ALF),
+  ...again('Кэббидж патч', L.CABBAGE_PATCH), ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Дядя Сэм', L.UNCLE_SAM), ...quick('Раннинг мэн', L.RUNNING_MAN), ...quick('Альф', L.ALF),
+  ...again('Преп', L.PREP), ...again('Крисс-кросс', L.KRISS_KROSS), ...again('Стив Мартин', L.STEVE_MARTIN), ...quick('Кик', L.KICK), ...quick('Роджер Рэббит', L.ROGER_RABBIT),
+  ...again('Бруклин рок', L.BROOKLYN_ROCK), ...again('Сьюзи Кью', L.SUSIE_Q), ...again('Воп', L.WOP), ...quick('Ту-степ', L.TWO_STEP), ...quick('Рибок', L.REEBOK),
+  ...again('Хампти', L.HUMPTY), ...again('Пати машин', L.PARTY_MACHINE), ...again('Смурф', L.SMURF), ...quick('Чарльстон', L.CHARLESTON), ...quick('Пати Дюк', L.PARTY_DUKE),
   ['Бибой', L.BBOY],
 ])
 
@@ -212,10 +212,10 @@ const BALL = make('disco', 'ball', 'Зеркальный шар', {
   ...again('Скейт', L.SKATE, SMOOTH), ...again('Уоббл', L.WOBBLE), ...again('Кик-бол-чейндж', L.KICK_BALL_CHANGE), ...again('Волна', L.ARM_WAVE, SMOOTH),
   ['Финал', L.FINALE],
 ], [
-  ...again('Тандер клэп', L.THUNDER_CLAP), ...again('Смурф', L.SMURF), ...again('Уоббл', L.WOBBLE), ...quick('Скейт', L.SKATE, SMOOTH), ...quick('Пеппер сид', L.PEPPER_SEED),
-  ...again('Волна', L.ARM_WAVE, SMOOTH), ...again('Бруклин рок', L.BROOKLYN_ROCK), ...again('Кид-н-плей', L.KID_N_PLAY), ...quick('Уок ит аут', L.WALK_IT_OUT), ...quick('Сьюзи Кью', L.SUSIE_Q),
-  ...again('Индиан степ', L.INDIAN_STEP), ...again('Шемрок', L.SHAMROCK), ...again('Египетский твист', L.EGYPTIAN_TWIST), ...quick('Чарльстон', L.CHARLESTON), ...quick('Кэббидж патч', L.CABBAGE_PATCH),
-  ...again('Даги', L.DOUGIE), ...again('Ви-степ', L.V_STEP), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...quick('Вип', L.WHIP), ...quick('Ту-степ', L.TWO_STEP),
+  ...again('Египетский твист', L.EGYPTIAN_TWIST), ...again('Индиан степ', L.INDIAN_STEP), ...again('Уоббл', L.WOBBLE), ...quick('Скейт', L.SKATE, SMOOTH), ...quick('Сьюзи Кью', L.SUSIE_Q),
+  ...again('Шемрок', L.SHAMROCK), ...again('Тандер клэп', L.THUNDER_CLAP), ...again('Волна', L.ARM_WAVE, SMOOTH), ...quick('Чарльстон', L.CHARLESTON), ...quick('Уок ит аут', L.WALK_IT_OUT),
+  ...again('Бруклин рок', L.BROOKLYN_ROCK), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Даги', L.DOUGIE), ...quick('Вип', L.WHIP), ...quick('Кэббидж патч', L.CABBAGE_PATCH),
+  ...again('Смурф', L.SMURF), ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Ви-степ', L.V_STEP), ...quick('Пеппер сид', L.PEPPER_SEED), ...quick('Ту-степ', L.TWO_STEP),
   ['Финал', L.FINALE],
 ])
 
@@ -234,10 +234,10 @@ const OWL = make('electro', 'owl', 'Ночная смена', {
   ...again('Вип', L.WHIP), ...again('Баттерфляй', L.BUTTERFLY), ...again('Ву-чанг', L.WU_CHUNG), ...again('Чикен нудл суп', L.CHICKEN_NOODLE),
   ['Финал', L.FINALE],
 ], [
-  ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Египетский твист', L.EGYPTIAN_TWIST), ...again('Робокоп', L.ROBOCOP, STIFF), ...quick('Уок ит аут', L.WALK_IT_OUT), ...quick('Баттерфляй', L.BUTTERFLY),
-  ...again('Даги', L.DOUGIE), ...again('Ви-степ', L.V_STEP), ...again('Смурф', L.SMURF), ...quick('Вип', L.WHIP), ...quick('Барт Симпсон', L.BART_SIMPSON),
-  ...again('Баскетбол', L.BASKETBALL), ...again('Волна', L.ARM_WAVE, SMOOTH), ...again('Тандер клэп', L.THUNDER_CLAP), ...quick('Флосс', L.FLOSS), ...quick('Скейт', L.SKATE, SMOOTH),
-  ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Ву-чанг', L.WU_CHUNG), ...again('Уоббл', L.WOBBLE), ...quick('Сьюзи Кью', L.SUSIE_Q), ...quick('Спанч Боб', L.SPONGE_BOB),
+  ...again('Ви-степ', L.V_STEP), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Ву-чанг', L.WU_CHUNG), ...quick('Спанч Боб', L.SPONGE_BOB), ...quick('Флосс', L.FLOSS),
+  ...again('Баскетбол', L.BASKETBALL), ...again('Тандер клэп', L.THUNDER_CLAP), ...again('Даги', L.DOUGIE), ...quick('Вип', L.WHIP), ...quick('Барт Симпсон', L.BART_SIMPSON),
+  ...again('Дядя Сэм', L.UNCLE_SAM), ...again('Волна', L.ARM_WAVE, SMOOTH), ...again('Египетский твист', L.EGYPTIAN_TWIST), ...quick('Скейт', L.SKATE, SMOOTH), ...quick('Сьюзи Кью', L.SUSIE_Q),
+  ...again('Уоббл', L.WOBBLE), ...again('Смурф', L.SMURF), ...again('Робокоп', L.ROBOCOP, STIFF), ...quick('Уок ит аут', L.WALK_IT_OUT), ...quick('Баттерфляй', L.BUTTERFLY),
   ['Финал', L.FINALE],
 ])
 
@@ -322,10 +322,10 @@ const SPICE = make('latin', 'spice', 'Пряный вечер', {
   ...again('Шемрок', L.SHAMROCK), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Скейт', L.SKATE, SMOOTH), ...again('Вип', L.WHIP),
   ['Финал', L.FINALE],
 ], [
-  ...again('Египетский твист', L.EGYPTIAN_TWIST), ...again('Индиан степ', L.INDIAN_STEP), ...again('Ви-степ', L.V_STEP), ...quick('Ту-степ', L.TWO_STEP), ...quick('Чарльстон', L.CHARLESTON),
-  ...again('Уоббл', L.WOBBLE), ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...quick('Сьюзи Кью', L.SUSIE_Q), ...quick('Кэббидж патч', L.CABBAGE_PATCH),
-  ...again('Даги', L.DOUGIE), ...again('Вип', L.WHIP), ...again('Шемрок', L.SHAMROCK), ...quick('Уок ит аут', L.WALK_IT_OUT), ...quick('Пеппер сид', L.PEPPER_SEED),
-  ...again('Смурф', L.SMURF), ...again('Хампти', L.HUMPTY), ...again('Бруклин рок', L.BROOKLYN_ROCK), ...quick('Скейт', L.SKATE, SMOOTH), ...quick('Баттерфляй', L.BUTTERFLY),
+  ...again('Бруклин рок', L.BROOKLYN_ROCK), ...again('Вип', L.WHIP), ...again('Шемрок', L.SHAMROCK), ...quick('Кэббидж патч', L.CABBAGE_PATCH), ...quick('Чарльстон', L.CHARLESTON),
+  ...again('Ви-степ', L.V_STEP), ...again('Уоббл', L.WOBBLE), ...again('Смурф', L.SMURF), ...quick('Сьюзи Кью', L.SUSIE_Q), ...quick('Ту-степ', L.TWO_STEP),
+  ...again('Кид-н-плей', L.KID_N_PLAY), ...again('Даги', L.DOUGIE), ...again('Египетский твист', L.EGYPTIAN_TWIST), ...quick('Скейт', L.SKATE, SMOOTH), ...quick('Уок ит аут', L.WALK_IT_OUT),
+  ...again('Индиан степ', L.INDIAN_STEP), ...again('Чикен нудл суп', L.CHICKEN_NOODLE), ...again('Хампти', L.HUMPTY), ...quick('Баттерфляй', L.BUTTERFLY), ...quick('Пеппер сид', L.PEPPER_SEED),
   ['Финал', L.FINALE],
 ])
 

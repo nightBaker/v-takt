@@ -1,6 +1,6 @@
 // Камера и распознавание: по одному рабочему потоку на игрока.
 import type { FromWorker, ToWorker } from './protocol'
-import { hipX, type Body } from './landmarks'
+import { hipX, unpack, type Body } from './landmarks'
 import type { PoseSource } from './source'
 import { PagePort, workersCanDraw, type Port } from './port'
 import { passesSelfTest } from './selftest'
@@ -341,11 +341,8 @@ export class CameraSource implements PoseSource {
     if (this.seen.length > 300) this.seen.splice(0, 150)
     let body: Body | null = null
     if (pts) {
-      const z = zoneOf(player, this.players), a = this.aspect
-      body = Array.from({ length: pts.length / 3 }, (_, i) => ({
-        x: (1 - (z.x0 + pts[i * 3]! * (z.x1 - z.x0))) * a, y: pts[i * 3 + 1]!, v: pts[i * 3 + 2]!,
-      }))
-      if (!ownsBody(player, this.players, hipX(body) / a)) body = null
+      body = unpack(pts, zoneOf(player, this.players), this.aspect)
+      if (!ownsBody(player, this.players, hipX(body) / this.aspect)) body = null
     }
     this.onBody(player, ts, body)
   }

@@ -1,7 +1,9 @@
 // Перевод точек тела из MediaPipe в общий язык направлений (score/limbs).
-import { LIMB_COUNT, newFrame, type LimbFrame } from '../score/limbs'
+import { LIMB_COUNT, depthOf, newFrame, setLimb, type LimbFrame } from '../score/limbs'
+import { POINT } from './protocol'
 
-export interface Point { x: number; y: number; v: number }
+/** v: видимость, solid: та же точка в метрах, Z к камере. */
+export interface Point { x: number; y: number; v: number; solid: readonly [number, number, number] }
 /** 33 точки в координатах полного кадра камеры, уже отзеркаленного: x от 0 до aspect, y от 0 до 1. */
 export type Body = Point[]
 
@@ -18,33 +20,70 @@ const PAIRS: readonly (readonly [readonly number[], readonly number[]])[] = [
   [[P.hiL, P.hiR], [P.shL, P.shR]],
   [[P.shL], [P.elL]], [[P.elL], [P.wrL]], [[P.shR], [P.elR]], [[P.elR], [P.wrR]],
   [[P.hiL], [P.knL]], [[P.knL], [P.anL]], [[P.hiR], [P.knR]], [[P.knR], [P.anR]],
+  [[P.shL], [P.shR]],
 ]
 
 const mid = (b: Body, ids: readonly number[]): Point => {
   let x = 0, y = 0, v = 1
+  const solid: [number, number, number] = [0, 0, 0]
   for (const i of ids) {
     const p = b[i]!
     x += p.x / ids.length
     y += p.y / ids.length
+    p.solid.forEach((q, n) => (solid[n]! += q / ids.length))
     v = Math.min(v, p.v)
   }
-  return { x, y, v }
+  return { x, y, v, solid }
 }
 
-export function bodyToLimbs(b: Body): LimbFrame {
-  const f = newFrame()
-  for (let k = 0; k < LIMB_COUNT; k++) {
-    const [from, to] = PAIRS[k]!
-    const a = mid(b, from), c = mid(b, to)
-    const dx = c.x - a.x, dy = c.y - a.y
-    const len = Math.hypot(dx, dy)
-    if (len < 1e-5 || Math.min(a.v, c.v) < SEEN) continue
-    f.x[k] = dx / len
-    f.y[k] = dy / len
-    f.c[k] = 1
+/** Длина частей тела в долях корпуса, если они видны во всю длину: плечо, предплечье, бедро, голень. */
+const USUAL = [0.58, 0.51, 0.82, 0.81] as const
+const SIZE_OF = [-1, 0, 1, 0, 1, 2, 3, 2, 3, -1] as const
+/** У людей пропорции отличаются примерно настолько, остальное уже ошибка или одежда. Вниз запас мал: у того, кто
+ *  много тянет руки к камере, они всё время кажутся короткими, и настоящая длина забылась бы. */
+const SHORTER = 0.03, LONGER = 0.14
+
+/** Переводит точки одного игрока в направления и по ходу дела уточняет его пропорции. */
+export class Reader {
+  private full: number[] = [...USUAL]
+
+  limbs(b: Body): LimbFrame {
+    const f = newFrame()
+    const hips = mid(b, [P.hiL, P.hiR]), chest = mid(b, [P.shL, P.shR])
+    const torso = Math.hypot(chest.x - hips.x, chest.y - hips.y)
+    for (let k = 0; k < LIMB_COUNT; k++) {
+      const [from, to] = PAIRS[k]!
+      const a = mid(b, from), c = mid(b, to)
+      const dx = c.x - a.x, dy = c.y - a.y, len = Math.hypot(dx, dy)
+      if (Math.min(a.v, c.v) < SEEN || torso < 1e-5) continue
+      const [X, Y, Z] = [0, 1, 2].map((n) => c.solid[n]! - a.solid[n]!) as [number, number, number]
+      let z = Z / (Math.hypot(X, Y, Z) || 1)
+      const size = SIZE_OF[k]!
+      if (size >= 0) {
+        const part = len / torso
+        this.learn(size, part)
+        z = depthOf(z, part / this.full[size]!)
+      }
+      setLimb(f, k, dx, dy, z, 1)
+    }
+    return f
   }
-  return f
+
+  /** Полная длина: её превышает один кадр из десяти. Так случайные выбросы на неё не влияют. */
+  private learn(size: number, part: number) {
+    const usual = USUAL[size]!
+    if (part > usual * 1.5) return
+    const next = this.full[size]! + usual * 0.0015 * (part > this.full[size]! ? 9 : -1)
+    this.full[size] = Math.max(usual * (1 - SHORTER), Math.min(usual * (1 + LONGER), next))
+  }
 }
+
+/** Точки из распознавания в координаты кадра. x0, x1: какую часть ширины кадра видело распознавание. Картинка зеркальная. */
+export const unpack = (pts: Float32Array, { x0, x1 }: { x0: number; x1: number }, aspect: number): Body =>
+  Array.from({ length: pts.length / POINT }, (_, i) => {
+    const at = (n: number) => pts[i * POINT + n]!
+    return { x: (1 - (x0 + at(0) * (x1 - x0))) * aspect, y: at(1), v: at(2), solid: [-at(3), at(4), at(5)] }
+  })
 
 const inFrame = (p: Point, aspect: number) => p.v >= SEEN && p.x > 0.005 * aspect && p.x < 0.995 * aspect && p.y > 0.005 && p.y < 0.995
 const allIn = (b: Body, ids: number[], aspect: number) => ids.every((i) => inFrame(b[i]!, aspect))
