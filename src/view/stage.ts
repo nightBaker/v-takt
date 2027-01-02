@@ -23,6 +23,9 @@ export class Stage {
   private floor = new MeshLambertMaterial()
   private podium = [new MeshLambertMaterial(), new MeshLambertMaterial()] as const
   private confetti = new Confetti()
+  private shell = new Group()
+  private dist = 5
+  private side = NaN
 
   constructor(canvas: HTMLCanvasElement) {
     const r = (this.renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }))
@@ -34,7 +37,7 @@ export class Stage {
     scene.background = new Color()
 
     // Раковина: вложенные арки
-    const shell = new Group()
+    const { shell } = this
     this.theme.arches.forEach((_, i) => {
       const R = 4.3 - i * 0.46
       const s = new Shape()
@@ -120,14 +123,25 @@ export class Stage {
     this.camera.aspect = aspect
     // Танцор с поднятыми руками и широким выпадом всегда целиком в кадре.
     const half = Math.tan((this.camera.fov * Math.PI) / 360)
-    const dist = Math.max(1.28 / half, 1.0 / (half * aspect))
-    this.camera.position.set(0, 1.25, dist)
-    this.camera.lookAt(0, 1.02, 0)
+    this.dist = Math.max(1.28 / half, 1.0 / (half * aspect))
+    this.side = NaN
     this.camera.updateProjectionMatrix()
   }
 
-  /** beat: положение в песне в долях, energy: насколько ярко мигает фон. */
-  draw(pose: PoseSpec, beat: number, energy: number) {
+  /** Обойти танцора: угол в градусах, плюс вправо. Сбоку камера ещё и приподнимается, чтобы шаги по полу были видны. */
+  private walk(side: number) {
+    if (side === this.side) return
+    this.side = side
+    const a = (side * Math.PI) / 180, up = Math.min(1, Math.abs(side) / 30)
+    this.camera.position.set(Math.sin(a) * this.dist, 1.45 + 0.35 * up, Math.cos(a) * this.dist)
+    this.camera.lookAt(0, 1.0, 0.08 * up)
+    // Раковина поворачивается следом, иначе сбоку видно её край.
+    this.shell.rotation.y = a * 0.75
+  }
+
+  /** beat: положение в песне в долях, energy: насколько ярко мигает фон, side: с какой стороны смотрит камера, градусы. */
+  draw(pose: PoseSpec, beat: number, energy: number, side = 0) {
+    this.walk(calm.matches ? 0 : side)
     this.lead.pose(pose)
     if (this.crew[0]!.group.visible) this.crew.forEach((d) => d.pose(pose))
     const phase = beat - Math.floor(beat)

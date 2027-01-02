@@ -142,11 +142,12 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const lerpDir = (a: Dir, b: Dir, t: number): Dir => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]
 const lerpArm = (a: ArmPose, b: ArmPose, tUpper: number, tFore: number): ArmPose => ({ ua: lerpDir(a.ua, b.ua, tUpper), fa: lerpDir(a.fa, b.fa, tFore) })
 
-/** Ступня переставляется по дуге, если перемещение заметное. */
+/** Ступня переставляется по дуге над полом. Если она уже в воздухе, как при махе сзади вперёд, то проходит внизу, как маятник. */
 function lerpFoot(a: FootPose, b: FootPose, t: number): FootPose {
-  const dist = Math.hypot(b.x - a.x, b.z - a.z)
-  const lift = dist > 0.03 ? Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * Math.min(0.14, dist * 0.36) : 0
-  return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) + lift, z: lerp(a.z, b.z, t), yaw: lerp(a.yaw, b.yaw, t) }
+  const dist = Math.hypot(b.x - a.x, b.z - a.z), air = Math.min(a.y, b.y)
+  const flying = Math.min(1, Math.max(0, air / 0.2)) * Math.min(1, dist / 0.5)
+  const arc = (dist > 0.03 ? Math.min(0.14, dist * 0.36) : 0) * (1 - flying) - 0.75 * air * flying
+  return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) + Math.sin(Math.PI * Math.min(1, Math.max(0, t))) * arc, z: lerp(a.z, b.z, t), yaw: lerp(a.yaw, b.yaw, t) }
 }
 
 /** Плечо и предплечье могут идти по своему времени: так рука движется хлёстко, а не как палка. */

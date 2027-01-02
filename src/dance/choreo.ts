@@ -158,13 +158,18 @@ const gentle = (p: PoseSpec): PoseSpec => {
 const apart = (a: PoseSpec, b: PoseSpec) =>
   Math.max(swing(a, b), 150 * Math.max(...(['footL', 'footR'] as const).map((k) => Math.hypot(a[k].x - b[k].x, a[k].z - b[k].z))))
 
+/** Насколько руки в позе ушли от стойки, градусы. */
+const reach = (p: PoseSpec) => (['armL', 'armR'] as const).reduce((n, s) => n + sweep(p[s].ua, STAND[s].ua) + sweep(p[s].fa, STAND[s].fa), 0)
+
 /** Лёгкий уровень: те же движения вдвое медленнее, поза держится две доли, прыжков нет. */
 export function halfTime(program: Program): Program {
   return program.map(([name, seq, groove]) => {
     const on = seq.filter(([b]) => b % 1 === 0)
-    const first = on[0]!
-    // Важнее всего позы на «раз» и «три». Если они одинаковые, вместо третьей берётся вторая.
-    const second = on.find(([b, p]) => b >= 2 && apart(first[1], p) > 40) ?? on[1]
+    // Из пар «раз и три» и «два и четыре» берётся та, где руки дальше уходят от стойки: её легче повторить.
+    const grand = (from: number) => on.filter(([b]) => b % 2 === from).reduce((n, [, p]) => n + reach(p), 0) / Math.max(1, on.filter(([b]) => b % 2 === from).length)
+    const first = (on.length === 4 && grand(1) > grand(0) * 1.1 ? on[1] : on[0])!
+    // Если позы в паре одинаковые, вместо второй берётся соседняя.
+    const second = on.find(([b, p]) => b >= first[0] + 2 && apart(first[1], p) > 40) ?? on[first[0] + 1] ?? on[0]
     const ease = (how?: How) => (how === 'hop' ? 'swing' : how)
     return [name, [[0, gentle(first[1]), ease(first[2])], ...(second ? [[2, gentle(second[1]), ease(second[2])] as const] : [])], groove] as const
   })

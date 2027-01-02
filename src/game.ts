@@ -17,6 +17,7 @@ import { LimbSeries } from './score/series'
 import { ceiling, tally } from './score/streak'
 import { Cards } from './view/cards'
 import { drawMirror, PLAYER_COLOR } from './view/mirror'
+import { angleAt } from './view/angle'
 import { Stage } from './view/stage'
 
 type Screen = 'title' | 'songs' | 'setup' | 'sync' | 'play' | 'results'
@@ -690,7 +691,8 @@ export class Game {
       const size = `${box.clientWidth}x${box.clientHeight}`
       if (size !== this.size && box.clientWidth && box.clientHeight) { this.size = size; this.stage.resize(box.clientWidth, box.clientHeight) }
       const d = this.danceNow(now)
-      this.stage.draw(this.poseNow(now), d.beat, d.beat >= 0 && (d.kind === 'dance' || this.previewing) ? 1 + 0.15 * this.heat : 0.35)
+      const side = d.kind === 'dance' || d.kind === 'loop' ? angleAt(this.dance, d.beat) : 0
+      this.stage.draw(this.poseNow(now), d.beat, d.beat >= 0 && (d.kind === 'dance' || this.previewing) ? 1 + 0.15 * this.heat : 0.35, side)
     }
     if (screen === 'play') this.drawPlay(now)
     if (this.phase === 'loading' || this.phase === 'placing') this.drawSetup(now)
