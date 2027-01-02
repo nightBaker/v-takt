@@ -1,15 +1,24 @@
 @font-face { font-family: Dela; src: url('@fontsource/dela-gothic-one/files/dela-gothic-one-cyrillic-400-normal.woff2') format('woff2'); unicode-range: U+0400-045F, U+0490-0491; font-display: swap }
-@font-face { font-family: Dela; src: url('@fontsource/dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2010-2027; font-display: swap }
-@font-face { font-family: Onest; font-weight: 100 900; src: url('@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+2116; font-display: swap }
-@font-face { font-family: Onest; font-weight: 100 900; src: url('@fontsource-variable/onest/files/onest-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2212; font-display: swap }
+@font-face { font-family: Dela; src: url('@fontsource/dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+2010-2027; font-display: swap }
+@font-face { font-family: Onest; font-weight: 100 900; src: url('@fontsource-variable/onest/files/onest-cyrillic-wght-normal.woff2') format('woff2'); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; font-display: swap }
+@font-face { font-family: Onest; font-weight: 100 900; src: url('@fontsource-variable/onest/files/onest-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+2212; font-display: swap }
+@font-face { font-family: Dela; src: url('@fontsource/dela-gothic-one/files/dela-gothic-one-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-017F; font-display: swap }
+@font-face { font-family: Onest; font-weight: 100 900; src: url('@fontsource-variable/onest/files/onest-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-017F; font-display: swap }
+@font-face { font-family: Onest; font-weight: 100 900; src: url('@fontsource-variable/onest/files/onest-cyrillic-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0492-04AF, U+04B2-052F; font-display: swap }
 
-:root { color-scheme: only light; --tomato: #ef4a2f; --brick: #c9321c; --ink: #2b0d12; --pink: #ffb3c1; --cream: #fff0dc; --blue: #1f45e6; --yellow: #ffc91a }
+:root { color-scheme: only light; --tomato: #ef4a2f; --brick: #c9321c; --ink: #2b0d12; --pink: #ffb3c1; --cream: #fff0dc; --blue: #1f45e6; --yellow: #ffc91a; --head: Dela, Onest, system-ui, sans-serif; --headWeight: 400 }
+/* В Dela нет букв этих языков: заголовки берут жирный Onest или шрифт устройства. */
+:root:is(:lang(kk), :lang(zh), :lang(ja), :lang(ko), :lang(hi), :lang(bn), :lang(ar), :lang(ur)) { --head: Onest, system-ui, sans-serif; --headWeight: 800 }
+:root { --tall: 1.05 }
+/* Знаки над и под строкой не должны обрезаться и налезать на соседей. */
+:root:is(:lang(hi), :lang(bn), :lang(ar)) { --tall: 1.3 }
+:root:lang(ur) { --tall: 1.6 }
 * { box-sizing: border-box; min-width: 0; margin: 0 }
 [hidden] { display: none !important }
 html, body { height: 100% }
 body { background: var(--tomato); color: var(--ink); font: 17px/1.45 Onest, system-ui, sans-serif; overflow: hidden }
 canvas { display: block; width: 100%; height: 100% }
-h1, h2, .points, .verdict, #call, #moveName { font-family: Dela, Onest, sans-serif; font-weight: 400; line-height: 1.05 }
+h1, h2, .points, .verdict, #call, #moveName { font-family: var(--head); font-weight: var(--headWeight); line-height: var(--tall) }
 
 #app { position: relative; height: 100%; display: grid; overflow: hidden }
 #app > * { display: none }
@@ -17,7 +26,7 @@ h1, h2, .points, .verdict, #call, #moveName { font-family: Dela, Onest, sans-ser
 
 button { font: 600 17px/1.2 Onest, system-ui, sans-serif; border: 0; min-height: 48px; padding: 12px 22px; border-radius: 10px; cursor: pointer; color: inherit; background: none }
 button:focus-visible, input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 3px }
-.primary { font-family: Dela, Onest, sans-serif; font-weight: 400; font-size: 24px; min-height: 64px; padding: 14px 32px; background: var(--tomato); color: #fff }
+.primary { font-family: var(--head); font-weight: var(--headWeight); font-size: 24px; min-height: 64px; padding: 14px 32px; background: var(--tomato); color: #fff }
 .primary:hover { background: #ff5a3d }
 .quiet { color: var(--cream); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
 .quiet.dark { color: var(--ink) }
@@ -31,6 +40,19 @@ button:disabled { opacity: .5; cursor: default }
 [data-screen=title] #intro { display: flex; grid-area: 1 / 1 }
 #intro { flex-direction: column; justify-content: center; align-items: flex-start; gap: 20px; padding: 32px clamp(20px, 3.4vw, 56px); background: var(--ink); color: var(--cream); overflow-y: auto }
 #intro h1 { font-size: clamp(56px, 8.2vw, 124px); color: var(--pink) }
+#top { display: flex; flex-wrap: wrap-reverse; align-items: center; justify-content: space-between; gap: 4px 20px; width: 100% }
+#langOpen { display: flex; align-items: center; gap: 8px; min-height: 40px; padding-block: 4px; text-decoration: none }
+#langOpen svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6 }
+
+/* Выбор языка */
+[data-screen=langs] #app { background: var(--ink) }
+[data-screen=langs] #langs { display: flex }
+#langs { flex-direction: column; justify-content: safe center; align-items: flex-start; gap: 20px; padding: 28px clamp(16px, 5vw, 80px); color: var(--cream); overflow-y: auto }
+#langs h2 { font-size: clamp(26px, 3.4vw, 50px); color: var(--pink) }
+#langList { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; width: 100% }
+#langList button { padding: 12px; line-height: 1.5; box-shadow: inset 0 0 0 2px var(--cream) }
+#langList [aria-current=true] { background: var(--cream); color: var(--ink) }
+#langs .quiet { padding-inline: 0 }
 #intro .lead { font-size: clamp(18px, 1.6vw, 22px); max-width: 26em }
 #intro .note { max-width: 32em; opacity: .85 }
 fieldset { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px }
@@ -54,7 +76,7 @@ fieldset input:checked + span { background: var(--cream); color: var(--ink) }
 #songList label { cursor: pointer; position: relative }
 #songList input { position: absolute; opacity: 0 }
 #songList span { display: grid; gap: 2px; height: 100%; align-content: start; padding: 14px 16px; border-radius: 12px; background: var(--back); color: #fff; box-shadow: inset 0 0 0 1px #fff3 }
-#songList b { font: 400 clamp(19px, 1.7vw, 26px)/1.1 Dela, Onest, sans-serif }
+#songList b { font: var(--headWeight) clamp(19px, 1.7vw, 26px)/1.1 var(--head) }
 #songList small { font-size: 15px }
 #songList em { font-style: normal; font-weight: 600; font-size: 15px; overflow-wrap: anywhere }
 #songList input:checked + span { box-shadow: 0 0 0 4px var(--cream) }
@@ -66,7 +88,7 @@ fieldset input:checked + span { background: var(--cream); color: var(--ink) }
 
 #tvHelp { max-width: 34em; font-size: 15px; display: grid; gap: 10px }
 #tvHelp h2 { font-size: 19px; color: var(--pink) }
-#tvHelp ol { padding-left: 1.3em; display: grid; gap: 6px }
+#tvHelp ol { padding-inline-start: 1.3em; display: grid; gap: 6px }
 .feed { position: fixed; left: 0; bottom: 0; width: 2px; height: 2px; opacity: .01; pointer-events: none; z-index: -1 }
 
 /* Сверка звука с картинкой */
@@ -133,7 +155,7 @@ progress::-moz-progress-bar { background: var(--tomato) }
 #call:empty { display: none }
 #moveName { position: absolute; left: 10px; top: 10px; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; align-items: center; gap: .2em .5em; padding: .3em .5em .35em; border-radius: .35em; font-size: clamp(17px, min(3.6vh, 5vw), 40px); background: var(--ink); color: var(--cream); pointer-events: none }
 #moveName:has(p:empty) { display: none }
-#moveName small { font: 600 .8em/1 Onest, sans-serif; margin-right: -.15em }
+#moveName small { font: 600 .8em/1 Onest, sans-serif; margin-inline-end: -.15em }
 #moveName small:empty, #reps:empty { display: none }
 #reps { display: flex; gap: .2em }
 #reps i { width: .55em; height: .55em; border-radius: 50%; border: .1em solid currentColor }
@@ -149,7 +171,7 @@ progress::-moz-progress-bar { background: var(--tomato) }
 #results { position: relative }
 #results > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px }
 #results h2 { font-size: clamp(38px, 6.4vw, 96px); overflow-wrap: anywhere }
-#newRecord { font: 400 clamp(20px, 2.4vw, 34px)/1 Dela, Onest, sans-serif; padding: 12px 18px; background: var(--tomato); color: #fff; border-radius: 10px; rotate: -3deg }
+#newRecord { font: var(--headWeight) clamp(20px, 2.4vw, 34px)/1 var(--head); padding: 12px 18px; background: var(--tomato); color: #fff; border-radius: 10px; rotate: -3deg }
 #gesture { font-weight: 600; font-size: clamp(16px, 1.6vw, 24px) }
 #danceName { font-weight: 600; font-size: clamp(16px, 1.5vw, 22px) }
 #fall { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
@@ -167,12 +189,12 @@ progress::-moz-progress-bar { background: var(--tomato) }
 #table { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px }
 #table .card { align-content: start }
 .card { background: var(--cream); color: var(--ink); border-radius: 14px; padding: 18px 22px; display: grid; gap: 12px }
-.card h3 { font: 400 22px/1.1 Dela, Onest, sans-serif; display: flex; justify-content: space-between; gap: 12px; align-items: baseline }
-.card h3 b { flex: none; font-weight: 400; font-size: 40px; font-variant-numeric: tabular-nums }
-.bar { display: grid; grid-template-columns: 5.2em 1fr 3.4em; gap: 10px; align-items: center; font-weight: 600 }
+.card h3 { font: var(--headWeight) 22px/1.1 var(--head); display: flex; justify-content: space-between; gap: 12px; align-items: baseline }
+.card h3 b { flex: none; font-weight: var(--headWeight); font-size: 40px; font-variant-numeric: tabular-nums }
+.bar { display: grid; grid-template-columns: 6em 1fr 3.4em; gap: 10px; align-items: center; font-weight: 600 }
 .bar div { height: 16px; border-radius: 8px; background: #ecd6bd; overflow: hidden }
 .bar i { display: block; height: 100%; background: var(--me) }
-.bar span:last-child { text-align: right; font-variant-numeric: tabular-nums }
+.bar span:last-child { text-align: end; font-variant-numeric: tabular-nums }
 .moves { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; height: 54px; align-items: end }
 .moves i { background: var(--me); min-height: 3px; border-radius: 3px 3px 0 0 }
 .row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center }
@@ -241,7 +263,7 @@ progress::-moz-progress-bar { background: var(--tomato) }
   .verdict.great.on { transform: none }
   .streak { font-size: 5.6vh; line-height: 1.1; height: 1.1em }
   .verdict { bottom: 12px; padding: 5px 4px; font-size: 5.8vh; white-space: nowrap }
-  .verdict small { display: inline; margin: 0 0 0 .5em; font-size: .75em }
+  .verdict small { display: inline; margin: 0; margin-inline-start: .25em; font-size: .75em }
   #call.words { font-size: 8vh; padding: 8px 12px }
   #moveName { font-size: 5.4vh; left: 6px; top: 6px }
   #results { gap: 7px; padding: 8px 20px; justify-content: flex-start }
@@ -250,7 +272,7 @@ progress::-moz-progress-bar { background: var(--tomato) }
   #results .row button { min-height: 44px; padding: 8px 14px; font-size: 16px }
   #results .row .primary { font-size: 19px; padding-inline: 22px }
   #gesture { font-size: 5vh }
-  .bar { grid-template-columns: 4.6em 1fr 3em; gap: 6px; font-size: 15px }
+  .bar { grid-template-columns: 5.6em 1fr 3em; gap: 6px; font-size: 15px }
   .bar div { height: 12px }
   .card p { font-size: 15px; line-height: 1.25 }
   #table { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px }
@@ -262,4 +284,9 @@ progress::-moz-progress-bar { background: var(--tomato) }
   .card .moves, .card .note { display: none }
   #results .note { font-size: 14px }
 }
+/* Урду пишется наклонным письмом, строкам нужно больше места. */
+:root:lang(ur) :is(body, #songList b, #songList small, #songList em, .note, #credit, .card p, .lead, #syncText p, #setupText, .spot) { line-height: 1.85 }
+/* Игрок 1 стоит слева и на камере, и на экране в любом языке, поэтому эти экраны не отражаются. Справа налево идёт только текст. */
+[dir=rtl] [data-screen=play] #app, [dir=rtl] #spots { direction: ltr }
+[dir=rtl] :is(.spot, .player header, .verdict, #call, #moveName) { direction: rtl }
 @media (prefers-reduced-motion: reduce) { .verdict, #exit, .player::after { transition: none } #fall { display: none } }
